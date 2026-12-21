@@ -1,0 +1,14 @@
+[
+  {
+    "id": "demo-1",
+    "title": "Contoh Produk Promo Skincare Serum 30ml",
+    "category": "Skincare",
+    "normal_price": "Rp120.000",
+    "promo_price": "Rp59.000",
+    "discount": "51%",
+    "image": "https://via.placeholder.com/400x400?text=Produk+Promo",
+    "affiliate_url": "https://www.tiktok.com",
+    "badge": "Flash Sale",
+    "updated_at": "Hari ini"
+  }
+]
