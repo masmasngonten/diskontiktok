@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Kontrol - DiskonTikTok</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-800 min-h-screen">
+  <div class="max-w-4xl mx-auto p-4 pb-16">
+    <!-- Header -->
+    <header class="bg-white rounded-2xl shadow-sm p-4 mb-4 flex flex-wrap items-center justify-between gap-3 border border-gray-100">
+      <div>
+        <h1 class="text-lg font-bold text-gray-900">⚙️ Panel Kontrol DiskonTikTok</h1>
+        <p class="text-xs text-gray-500">Kelola produk, pantau refresh harga, & atur jadwal otomatis.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="index.html" target="_blank" class="px-3 py-1.5 text-xs font-medium bg-gray-100 hover:bg-gray-200 rounded-lg">
+          Lihat Katalog ↗
+        </a>
+        <span id="connBadge" class="px-2.5 py-1 text-[11px] font-semibold rounded-full bg-amber-100 text-amber-700">
+          Belum Terhubung
+        </span>
+      </div>
+    </header>
+
+    <!-- Navigasi Tab -->
+    <nav class="flex gap-2 overflow-x-auto mb-4 text-xs font-semibold">
+      <button onclick="switchTab('produk')" id="tab-produk" class="tab-btn px-4 py-2 rounded-xl bg-[#FE2C55] text-white whitespace-nowrap">
+        📦 Produk & Tambah Link
+      </button>
+      <button onclick="switchTab('refresh')" id="tab-refresh" class="tab-btn px-4 py-2 rounded-xl bg-white text-gray-700 border whitespace-nowrap">
+        🔄 Monitor Refresh Harga
+      </button>
+      <button onclick="switchTab('jadwal')" id="tab-jadwal" class="tab-btn px-4 py-2 rounded-xl bg-white text-gray-700 border whitespace-nowrap">
+        ⏰ Jadwal & Setting
+      </button>
+    </nav>
+
+    <!-- Notifikasi -->
+    <div id="toast" class="hidden mb-4 p-3 rounded-xl text-xs font-medium"></div>
+
+    <!-- TAB 1: PRODUK & TAMBAH LINK -->
+    <section id="section-produk" class="space-y-4">
+      <!-- Form Tambah Link -->
+      <div class="bg-white rounded-2xl shadow-sm p-4 border border-gray-100">
+        <h2 class="text-sm font-bold text-gray-900 mb-1">Tambah Link Produk Baru</h2>
+        <p class="text-[11px] text-gray-500 mb-3">
+          Tempel 1 atau banyak link TikTok Affiliate (satu link per baris). Sistem akan membuat Issue otomatis dan menarik harga via Playwright.
+        </p>
+        <textarea id="bulkLinks" rows="3" placeholder="https://vt.tokopedia.com/t/...&#10;https://vt.tiktok.com/..."
+          class="w-full p-3 text-xs border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FE2C55]"></textarea>
+        <div class="mt-2.5 flex items-center justify-between">
+          <span class="text-[11px] text-gray-400">Otomatis diproses oleh workflow Add Product.</span>
+          <button onclick="submitNewLinks()" id="btnAddLinks"
+            class="px-4 py-2 bg-[#FE2C55] hover:bg-[#e0244a] text-white text-xs font-semibold rounded-xl transition">
+            + Kirim & Proses Link
+          </button>
+        </div>
+      </div>
+
+      <!-- Daftar Produk -->
+      <div class="bg-white rounded-2xl shadow-sm p-4 border border-gray-100">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold text-gray-900">
+            Daftar Produk di Katalog (<span id="prodCount">0</span>)
+          </h2>
+          <button onclick="loadProducts()" class="text-xs text-[#FE2C55] font-semibold hover:underline">
+            ↻ Muat Ulang
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b text-gray-500 text-[11px]">
+                <th class="py-2 pr-3">Produk</th>
+                <th class="py-2 px-2">Kategori</th>
+                <th class="py-2 px-2">Harga Promo</th>
+                <th class="py-2 px-2">Normal</th>
+                <th class="py-2 px-2">Tanggal Insert / Update</th>
+                <th class="py-2 pl-2 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="productTableBody" class="divide-y divide-gray-100">
+              <tr><td colspan="6" class="py-6 text-center text-gray-400">Memuat data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MONITOR REFRESH HARGA -->
+    <section id="section-refresh" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl shadow-sm p-4 border border-gray-100 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-bold text-gray-900">Kontrol Refresh Harga</h2>
+          <p class="text-[11px] text-gray-500">Pantau riwayat berjalannya workflow otomatis & picu update harga kapan saja.</p>
+        </div>
+        <button onclick="triggerRefreshWorkflow()" id="btnTriggerRefresh"
+          class="px-4 py-2 bg-black hover:bg-gray-800 text-white text-xs font-semibold rounded-xl transition">
+          ▶ Jalankan Refresh Sekarang
+        </button>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm p-4 border border-gray-100">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-gray-900">Riwayat Eksekusi GitHub Actions</h3>
+          <button onclick="loadWorkflowRuns()" class="text-xs text-[#FE2C55] font-semibold hover:underline">
+            ↻ Refresh Log
+          </button>
+        </div>
+        <div id="workflowRunsList" class="space-y-2 text-xs">
+          <p class="text-gray-400 text-center py-6">Hubungkan Token GitHub di tab Jadwal & Setting untuk melihat riwayat.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: JADWAL & SETTING -->
+    <section id="section-jadwal" class="hidden space-y-4">
+      <!-- Koneksi GitHub -->
+      <div class="bg-white rounded-2xl shadow-sm p-4 border border-gray-100">
+        <h2 class="text-sm font-bold text-gray-900 mb-1">Koneksi Repository GitHub</h2>
+        <p class="text-[11px] text-gray-500 mb-3">Token hanya disimpan di browser ini (localStorage) agar aman.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div>
+            <label class="block text-gray-600 mb-1 font-medium">Owner / Username</label>
+            <input id="cfgOwner" type="text" value="masmasngonten" class="w-full px-3 py-2 border rounded-lg">
+          </div>
+          <div>
+            <label class="block text-gray-600 mb-1 font-medium">Nama Repository</label>
+            <input id="cfgRepo" type="text" value="diskontiktok" class="w-full px-3 py-2 border rounded-lg">
+          </div>
+          <div>
+            <label class="block text-gray-600 mb-1 font-medium">Branch</label>
+            <input id="cfgBranch" type="text" value="main" class="w-full px-3 py-2 border rounded-lg">
+          </div>
+        </div>
+        <div class="mt-3 text-xs">
+          <label class="block text-gray-600 mb-1 font-medium">GitHub Personal Access Token (PAT)</label>
+          <input id="cfgToken" type="password" placeholder="ghp_xxxxxxxxxxxx"
+            class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#FE2C55]">
+        </div>
+        <div class="mt-3 flex justify-end">
+          <button onclick="saveConfig()" class="px-4 py-2 bg-black text-white text-xs font-semibold rounded-xl hover:bg-gray-800">
+            Simpan Koneksi
+          </button>
+        </div>
+      </div>
+
+      <!-- Setting Jadwal Cron -->
+      <div class="bg-white rounded-2xl shadow-sm p-4 border border-gray-100">
+        <h2 class="text-sm font-bold text-gray-900 mb-1">Setting Jadwal Refresh Harga</h2>
+        <p class="text-[11px] text-gray-500 mb-3">
+          Pilih frekuensi pengecekan harga otomatis. Panel akan memperbarui file <code>.github/workflows/refresh_harga.yml</code> secara langsung.
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div>
+            <label class="block text-gray-600 mb-1 font-medium">Pilihan Cepat</label>
+            <select id="cronPreset" onchange="applyCronPreset()" class="w-full px-3 py-2 border rounded-lg bg-white">
+              <option value="0 0,12 * * *">2x Sehari (07:00 & 19:00 WIB)</option>
+              <option value="0 0,6,12 * * *">3x Sehari (07:00, 13:00, 19:00 WIB)</option>
+              <option value="0 0 * * *">1x Sehari (07:00 WIB)</option>
+              <option value="0 */6 * * *">Setiap 6 Jam</option>
+              <option value="custom">Kustom (Cron Expression)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-gray-600 mb-1 font-medium">Cron Expression (UTC)</label>
+            <input id="cronInput" type="text" value="0 0,12 * * *" class="w-full px-3 py-2 border rounded-lg font-mono">
+          </div>
+        </div>
+        <div class="mt-3 flex justify-end">
+          <button onclick="saveCronSchedule()" id="btnSaveCron"
+            class="px-4 py-2 bg-[#FE2C55] text-white text-xs font-semibold rounded-xl hover:bg-[#e0244a]">
+            Simpan Jadwal Refresh
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STATE = {
+      owner: localStorage.getItem('dt_owner') || 'masmasngonten',
+      repo: localStorage.getItem('dt_repo') || 'diskontiktok',
+      branch: localStorage.getItem('dt_branch') || 'main',
+      token: localStorage.getItem('dt_token') || '',
+      products: []
+    };
+
+    function showToast(msg, type = 'success') {
+      const el = document.getElementById('toast');
+      el.className = `mb-4 p-3 rounded-xl text-xs font-medium ${
+        type === 'error' ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'
+      }`;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 5000);
+    }
+
+    function updateBadge() {
+      const b = document.getElementById('connBadge');
+      if (STATE.token) {
+        b.textContent = 'Token Tersimpan';
+        b.className = 'px-2.5 py-1 text-[11px] font-semibold rounded-full bg-emerald-100 text-emerald-700';
+      } else {
+        b.textContent = 'Belum Terhubung';
+        b.className = 'px-2.5 py-1 text-[11px] font-semibold rounded-full bg-amber-100 text-amber-700';
+      }
+    }
+
+    function switchTab(name) {
+      ['produk', 'refresh', 'jadwal'].forEach(t => {
+        document.getElementById(`section-${t}`).classList.toggle('hidden', t !== name);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === name) {
+          btn.className = 'tab-btn px-4 py-2 rounded-xl bg-[#FE2C55] text-white whitespace-nowrap';
+        } else {
+          btn.className = 'tab-btn px-4 py-2 rounded-xl bg-white text-gray-700 border whitespace-nowrap';
+        }
+      });
+      if (name === 'refresh') loadWorkflowRuns();
+      if (name === 'jadwal') loadCurrentCron();
+    }
+
+    function saveConfig() {
+      STATE.owner = document.getElementById('cfgOwner').value.trim();
+      STATE.repo = document.getElementById('cfgRepo').value.trim();
+      STATE.branch = document.getElementById('cfgBranch').value.trim();
+      STATE.token = document.getElementById('cfgToken').value.trim();
+      localStorage.setItem('dt_owner', STATE.owner);
+      localStorage.setItem('dt_repo', STATE.repo);
+      localStorage.setItem('dt_branch', STATE.branch);
+      localStorage.setItem('dt_token', STATE.token);
+      updateBadge();
+      showToast('Konfigurasi koneksi berhasil disimpan.');
+    }
+
+    function ghHeaders() {
+      return {
+        'Authorization': `Bearer ${STATE.token}`,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      };
+    }
+
+    async function loadProducts() {
+      try {
+        const res = await fetch('products.json?t=' + Date.now());
+        STATE.products = await res.json();
+        document.getElementById('prodCount').textContent = STATE.products.length;
+        const tbody = document.getElementById('productTableBody');
+
+        if (!STATE.products.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-gray-400">Belum ada produk.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = STATE.products.map(p => `
+          <tr class="hover:bg-gray-50">
+            <td class="py-2.5 pr-3">
+              <div class="flex items-center gap-2.5">
+                <img src="${p.image}" class="w-10 h-10 rounded-lg object-cover bg-gray-100 shrink-0">
+                <div class="min-w-0">
+                  <div class="font-medium text-gray-900 line-clamp-1">${p.title}</div>
+                  <a href="${p.affiliate_url}" target="_blank" class="text-[10px] text-blue-600 hover:underline line-clamp-1">
+                    ${p.affiliate_url}
+                  </a>
+                </div>
+              </div>
+            </td>
+            <td class="py-2.5 px-2 whitespace-nowrap">
+              <span class="px-2 py-0.5 bg-gray-100 rounded-full text-[10px]">${p.category || '-'}</span>
+            </td>
+            <td class="py-2.5 px-2 font-bold text-[#FE2C55] whitespace-nowrap">${p.promo_price || '-'}</td>
+            <td class="py-2.5 px-2 text-gray-400 line-through whitespace-nowrap">${p.normal_price || '-'}</td>
+            <td class="py-2.5 px-2 text-gray-500 whitespace-nowrap">${p.updated_at || '-'}</td>
+            <td class="py-2.5 pl-2 text-right whitespace-nowrap">
+              <button onclick="deleteProduct('${p.id}')" class="px-2 py-1 text-[10px] bg-red-50 text-red-600 hover:bg-red-100 rounded-lg font-semibold">
+                Hapus
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      } catch (e) {
+        showToast('Gagal memuat products.json: ' + e.message, 'error');
+      }
+    }
+
+    async function submitNewLinks() {
+      if (!STATE.token) {
+        switchTab('jadwal');
+        return showToast('Silakan masukkan GitHub Token terlebih dahulu.', 'error');
+      }
+      const raw = document.getElementById('bulkLinks').value.trim();
+      if (!raw) return showToast('Tempel minimal 1 link terlebih dahulu.', 'error');
+
+      const btn = document.getElementById('btnAddLinks');
+      btn.disabled = true;
+      btn.textContent = 'Mengirim...';
+
+      try {
+        const res = await fetch(`https://api.github.com/repos/${STATE.owner}/${STATE.repo}/issues`, {
+          method: 'POST',
+          headers: ghHeaders(),
+          body: JSON.stringify({
+            title: `Panel Input ${new Date().toLocaleString('id-ID')}`,
+            body: raw
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        document.getElementById('bulkLinks').value = '';
+        showToast('Link berhasil dikirim! GitHub Actions sedang memproses produk Anda.');
+      } catch (e) {
+        showToast('Gagal mengirim link: ' + e.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '+ Kirim & Proses Link';
+      }
+    }
+
+    async function deleteProduct(id) {
+      if (!STATE.token) {
+        switchTab('jadwal');
+        return showToast('Masukkan GitHub Token dulu untuk menghapus produk.', 'error');
+      }
+      if (!confirm('Hapus produk ini dari katalog?')) return;
+
+      try {
+        const path = 'products.json';
+        const getRes = await fetch(`https://api.github.com/repos/${STATE.owner}/${STATE.repo}/contents/${path}?ref=${STATE.branch}`, {
+          headers: ghHeaders()
+        });
+        if (!getRes.ok) throw new Error(`HTTP ${getRes.status}`);
+        const fileData = await getRes.json();
+
+        const updated = STATE.products.filter(p => p.id !== id);
+        const contentB64 = btoa(unescape(encodeURIComponent(JSON.stringify(updated, null, 2))));
+
+        const putRes = await fetch(`https://api.github.com/repos/${STATE.owner}/${STATE.repo}/contents/${path}`, {
+          method: 'PUT',
+          headers: ghHeaders(),
+          body: JSON.stringify({
+            message: `Hapus produk ${id} via Panel Admin`,
+            content: contentB64,
+            sha: fileData.sha,
+            branch: STATE.branch
+          })
+        });
+        if (!putRes.ok) throw new Error(`HTTP ${putRes.status}`);
+        STATE.products = updated;
+        loadProducts();
+        showToast('Produk berhasil dihapus dari repository. Katalog ter-update dalam ~30 detik.');
+      } catch (e) {
+        showToast('Gagal menghapus produk: ' + e.message, 'error');
+      }
+    }
+
+    async function triggerRefreshWorkflow() {
+      if (!STATE.token) {
+        switchTab('jadwal');
+        return showToast('Masukkan GitHub Token dulu.', 'error');
+      }
+      const btn = document.getElementById('btnTriggerRefresh');
+      btn.disabled = true;
+      btn.textContent = 'Memicu...';
+
+      try {
+        const res = await fetch(`https://api.github.com/repos/${STATE.owner}/${STATE.repo}/actions/workflows/refresh_harga.yml/dispatches`, {
+          method: 'POST',
+          headers: ghHeaders(),
+          body: JSON.stringify({ ref: STATE.branch })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        showToast('Workflow Update Harga Otomatis berhasil dijalankan!');
+        setTimeout(loadWorkflowRuns, 3000);
+      } catch (e) {
+        showToast('Gagal menjalankan workflow: ' + e.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '▶ Jalankan Refresh Sekarang';
+      }
+    }
+
+    async function loadWorkflowRuns() {
+      if (!STATE.token) return;
+      const box = document.getElementById('workflowRunsList');
+      box.innerHTML = '<p class="text-gray-400 text-center py-4">Memuat riwayat...</p>';
+      try {
+        const res = await fetch(`https://api.github.com/repos/${STATE.owner}/${STATE.repo}/actions/runs?per_page=10`, {
+          headers: ghHeaders()
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const runs = data.workflow_runs || [];
+        if (!runs.length) {
+          box.innerHTML = '<p class="text-gray-400 text-center py-4">Belum ada riwayat workflow.</p>';
+          return;
+        }
+        box.innerHTML = runs.map(r => {
+          const ok = r.conclusion === 'success';
+          const badge = r.status === 'completed'
+            ? (ok ? '<span class="px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded-full text-[10px] font-bold">Sukses</span>'
+                  : '<span class="px-2 py-0.5 bg-red-100 text-red-700 rounded-full text-[10px] font-bold">' + (r.conclusion || 'Gagal') + '</span>')
+            : '<span class="px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full text-[10px] font-bold">' + r.status + '</span>';
+          const time = new Date(r.created_at).toLocaleString('id-ID');
+          return `
+            <div class="p-3 border rounded-xl flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="font-semibold text-gray-900">${r.name}</div>
+                <div class="text-[11px] text-gray-500">${time} • Pemicu: ${r.event}</div>
+              </div>
+              <div class="flex items-center gap-2">
+                ${badge}
+                <a href="${r.html_url}" target="_blank" class="text-[11px] text-blue-600 hover:underline">Detail ↗</a>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (e) {
+        box.innerHTML = `<p class="text-red-500 text-center py-4">Gagal memuat riwayat: ${e.message}</p>`;
+      }
+    }
+
+    function applyCronPreset() {
+      const val = document.getElementById('cronPreset').value;
+      if (val !== 'custom') document.getElementById('cronInput').value = val;
+    }
+
+    async function loadCurrentCron() {
+      if (!STATE.token) return;
+      try {
+        const res = await fetch(`https://api.github.com/repos/${STATE.owner}/${STATE.repo}/contents/.github/workflows/refresh_harga.yml?ref=${STATE.branch}`, {
+          headers: ghHeaders()
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        const text = decodeURIComponent(escape(atob(data.content)));
+        const match = text.match(/cron:\s*["']([^"']+)["']/);
+        if (match) {
+          document.getElementById('cronInput').value = match[1];
+        }
+      } catch (e) {}
+    }
+
+    async function saveCronSchedule() {
+      if (!STATE.token) return showToast('Masukkan GitHub Token dulu.', 'error');
+      const newCron = document.getElementById('cronInput').value.trim();
+      if (!newCron) return showToast('Cron expression tidak boleh kosong.', 'error');
+
+      const btn = document.getElementById('btnSaveCron');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      try {
+        const path = '.github/workflows/refresh_harga.yml';
+        const getRes = await fetch(`https://api.github.com/repos/${STATE.owner}/${STATE.repo}/contents/${path}?ref=${STATE.branch}`, {
+          headers: ghHeaders()
+        });
+        if (!getRes.ok) throw new Error(`File workflow tidak ditemukan (HTTP ${getRes.status})`);
+        const fileData = await getRes.json();
+        const oldText = decodeURIComponent(escape(atob(fileData.content)));
+        const newText = oldText.replace(/cron:\s*["'][^"']+["']/, `cron: "${newCron}"`);
+        const contentB64 = btoa(unescape(encodeURIComponent(newText)));
+
+        const putRes = await fetch(`https://api.github.com/repos/${STATE.owner}/${STATE.repo}/contents/${path}`, {
+          method: 'PUT',
+          headers: ghHeaders(),
+          body: JSON.stringify({
+            message: `Update jadwal refresh harga ke "${newCron}"`,
+            content: contentB64,
+            sha: fileData.sha,
+            branch: STATE.branch
+          })
+        });
+        if (!putRes.ok) throw new Error(`HTTP ${putRes.status}`);
+        showToast('Jadwal refresh harga berhasil diperbarui!');
+      } catch (e) {
+        showToast('Gagal menyimpan jadwal: ' + e.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Jadwal Refresh';
+      }
+    }
+
+    // Inisialisasi
+    document.getElementById('cfgOwner').value = STATE.owner;
+    document.getElementById('cfgRepo').value = STATE.repo;
+    document.getElementById('cfgBranch').value = STATE.branch;
+    document.getElementById('cfgToken').value = STATE.token;
+    updateBadge();
+    loadProducts();
+  </script>
+</body>
+</html>
