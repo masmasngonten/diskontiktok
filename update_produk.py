@@ -3,12 +3,74 @@ import json
 import os
 import re
 import urllib.parse
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from playwright.sync_api import sync_playwright
 
 PRODUCTS_FILE = "products.json"
 ISSUE_BODY = os.environ.get("ISSUE_BODY", "").strip()
 ISSUE_NUMBER = os.environ.get("ISSUE_NUMBER", "0")
+WIB = timezone(timedelta(hours=7))
+
+# Kategori standar ala TikTok Shop
+TIKTOK_CATEGORIES = {
+    "Fashion Muslim": [
+        "hijab", "jilbab", "bergo", "pashmina", "khimar", "mukena", "kerudung",
+        "ciput", "gamis", "abayah", "abaya", "koko", "sarung", "peci", "songkok",
+    ],
+    "Kecantikan & Perawatan Diri": [
+        "serum", "sunscreen", "toner", "moisturizer", "cleanser", "facial wash",
+        "sabun muka", "masker wajah", "retinol", "niacinamide", "skincare", "lotion",
+        "body wash", "body serum", "lip balm", "micellar", "lipstik", "lip tint",
+        "lip cream", "bedak", "cushion", "foundation", "mascara", "eyeliner",
+        "eyeshadow", "blush", "parfum", "deodorant", "shampoo", "hair", "catokan",
+        "sisir", "makeup", "brow", "eyebrow", "alis", "slavina", "o.two.o",
+    ],
+    "Fashion Wanita": [
+        "dress", "tunik", "blouse", "rok", "outer", "cardigan", "knitted", "bra",
+        "tanktop", "heels", "wedges", "flatshoes", "tas wanita", "pajamas",
+    ],
+    "Fashion Pria": [
+        "kemeja pria", "kaos pria", "celana chino", "celana jeans", "boxer",
+        "jaket pria", "hoodie", "jersey", "sneakers", "sepatu pria",
+    ],
+    "Aksesoris Fashion": [
+        "jam tangan", "kacamata", "ikat pinggang", "topi", "kaos kaki", "dompet",
+        "tas", "ransel", "slingbag", "kalung", "gelang", "anting", "cincin",
+    ],
+    "Perlengkapan Rumah": [
+        "termos", "tumbler", "botol minum", "rak", "sprei", "bantal", "selimut",
+        "handuk", "karpet", "panci", "wajan", "piring", "gelas", "pisau", "lap",
+        "pel", "sapu", "deterjen", "pewangi", "storage", "hanger", "dapur", "mug",
+    ],
+    "Handphone & Aksesoris": [
+        "casing", "case hp", "tempered glass", "charger", "kabel data", "powerbank",
+        "holder hp", "tripod", "ringlight", "stand hp", "adapter", "usb", "type c",
+    ],
+    "Elektronik": [
+        "earphone", "headset", "tws", "speaker", "lampu", "kipas", "mouse",
+        "keyboard", "mic", "kamera", "smartwatch", "blender", "setrika", "vacuum",
+    ],
+    "Makanan & Minuman": [
+        "snack", "keripik", "coklat", "kopi", "teh", "susu", "bumbu", "sambal",
+        "basreng", "mie", "madu", "kurma", "kue", "biskuit", "minuman", "frozen",
+    ],
+    "Ibu & Bayi": [
+        "bayi", "baby", "popok", "diaper", "dot", "stroller", "baju anak",
+        "mainan", "edukasi", "perlengkapan bayi",
+    ],
+    "Kesehatan": [
+        "vitamin", "suplemen", "herbal", "obat", "masker medis", "termometer",
+        "timbangan", "minyak kayu putih", "aromaterapi", "korset",
+    ],
+    "Olahraga & Outdoor": [
+        "tenda", "matras", "yoga", "dumbbell", "sepeda", "helm", "jaket gunung",
+        "botol olahraga", "sepatu lari", "running", "badminton", "raket",
+    ],
+}
+
+
+def now_wib() -> str:
+    return datetime.now(WIB).strftime("%d/%m/%Y %H:%M WIB")
 
 
 def clean_text(text: str) -> str:
@@ -20,26 +82,31 @@ def clean_text(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def detect_category(title: str) -> str:
+    t = title.lower()
+    for cat, keywords in TIKTOK_CATEGORIES.items():
+        if any(kw in t for kw in keywords):
+            return cat
+    return "Lainnya"
+
+
 def format_rp(num: int) -> str:
     return "Rp" + f"{num:,}".replace(",", ".") if num > 0 else ""
 
 
 def extract_prices(page_text: str) -> tuple[int, int]:
-    """Cari semua harga Rp di halaman, lalu ambil promo & normal yang masuk akal."""
     matches = re.findall(r"Rp\s?([\d\.]+)", page_text)
     nums = []
     for m in matches:
         digits = re.sub(r"[^\d]", "", m)
         if digits.isdigit():
             val = int(digits)
-            # Filter angka wajar produk (Rp1.000 - Rp50.000.000)
             if 1000 <= val <= 50_000_000:
                 nums.append(val)
 
     if not nums:
         return 0, 0
 
-    # Hapus duplikat dengan tetap menjaga urutan kemunculan
     unique_nums = list(dict.fromkeys(nums))
     promo = unique_nums[0]
     normal = 0
@@ -65,7 +132,7 @@ def fetch_with_playwright(url: str) -> dict:
         page = context.new_page()
         try:
             page.goto(url, wait_until="domcontentloaded", timeout=30000)
-            page.wait_for_timeout(5000)  # Tunggu JS memuat harga
+            page.wait_for_timeout(5000)
 
             title = (
                 page.locator('meta[property="og:title"]').get_attribute("content")
@@ -105,6 +172,7 @@ def main():
 
     existing_urls = {p.get("affiliate_url") for p in products}
     added = 0
+    ts_wib = now_wib()
 
     for idx, url in enumerate(urls, start=1):
         if url in existing_urls:
@@ -119,22 +187,25 @@ def main():
         image = meta["image"] or "https://via.placeholder.com/400x400?text=Promo+TikTok"
         normal_num = meta["normal_num"]
         promo_num = meta["promo_num"]
+        category = detect_category(title)
 
         discount = ""
         if normal_num > promo_num > 0:
             discount = f"{round((normal_num - promo_num) / normal_num * 100)}%"
 
         products.insert(0, {
-            "id": f"prod-{ISSUE_NUMBER}-{idx}-{int(datetime.now().timestamp())}",
+            "id": f"prod-{ISSUE_NUMBER}-{idx}-{int(datetime.now(WIB).timestamp())}",
             "title": title,
-            "category": "Promo",
+            "category": category,
             "normal_price": format_rp(normal_num) if normal_num > 0 else "",
             "promo_price": format_rp(promo_num) if promo_num > 0 else "Cek Harga Promo",
+            "previous_promo_price": "",
             "discount": discount,
             "image": image,
             "affiliate_url": url,
             "badge": f"Diskon {discount}" if discount else "Promo Hari Ini",
-            "updated_at": datetime.now().strftime("%d/%m/%Y"),
+            "inserted_at": ts_wib,
+            "updated_at": ts_wib,
         })
         existing_urls.add(url)
         added += 1
