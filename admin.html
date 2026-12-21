@@ -6,52 +6,66 @@
   <title>Panel Kontrol - DiskonTikTok</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-gray-100 text-gray-800 min-h-screen">
-  <div class="max-w-4xl mx-auto p-4 pb-16">
-    <!-- Header -->
-    <header class="bg-white rounded-2xl shadow-sm p-4 mb-4 flex flex-wrap items-center justify-between gap-3 border border-gray-100">
-      <div>
-        <h1 class="text-lg font-bold text-gray-900">⚙️ Panel Kontrol DiskonTikTok</h1>
-        <p class="text-xs text-gray-500">Kelola produk, pantau refresh harga, & atur jadwal otomatis.</p>
-      </div>
-      <div class="flex items-center gap-2">
-        <a href="index.html" target="_blank" class="px-3 py-1.5 text-xs font-medium bg-gray-100 hover:bg-gray-200 rounded-lg">
-          Lihat Katalog ↗
-        </a>
-        <span id="connBadge" class="px-2.5 py-1 text-[11px] font-semibold rounded-full bg-amber-100 text-amber-700">
-          Belum Terhubung
-        </span>
-      </div>
-    </header>
+<body class="bg-gray-100 text-gray-800 min-h-screen flex flex-col md:flex-row">
+  <!-- Mobile Topbar -->
+  <div class="md:hidden bg-white border-b px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+    <div class="font-bold text-gray-900 text-sm">⚙️ DiskonTikTok Panel</div>
+    <button onclick="toggleSidebar()" class="px-2.5 py-1.5 border rounded-lg text-xs font-medium">☰ Menu</button>
+  </div>
 
-    <!-- Navigasi Tab -->
-    <nav class="flex gap-2 overflow-x-auto mb-4 text-xs font-semibold">
-      <button onclick="switchTab('produk')" id="tab-produk" class="tab-btn px-4 py-2 rounded-xl bg-[#FE2C55] text-white whitespace-nowrap">
-        📦 Produk & Tambah Link
-      </button>
-      <button onclick="switchTab('refresh')" id="tab-refresh" class="tab-btn px-4 py-2 rounded-xl bg-white text-gray-700 border whitespace-nowrap">
-        🔄 Monitor Refresh Harga
-      </button>
-      <button onclick="switchTab('jadwal')" id="tab-jadwal" class="tab-btn px-4 py-2 rounded-xl bg-white text-gray-700 border whitespace-nowrap">
-        ⏰ Jadwal & Setting
-      </button>
-    </nav>
+  <!-- Overlay Mobile -->
+  <div id="sidebarOverlay" onclick="toggleSidebar()" class="hidden fixed inset-0 bg-black/40 z-30 md:hidden"></div>
 
+  <!-- Sidebar Kiri -->
+  <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-40 w-64 bg-white border-r flex flex-col justify-between transform -translate-x-full md:translate-x-0 transition-transform duration-200">
+    <div>
+      <div class="p-5 border-b">
+        <h1 class="text-base font-bold text-gray-900">⚙️ DiskonTikTok</h1>
+        <p class="text-[11px] text-gray-500 mt-0.5">Panel Kontrol & Otomatisasi</p>
+        <div class="mt-3">
+          <span id="connBadge" class="inline-block px-2.5 py-1 text-[11px] font-semibold rounded-full bg-amber-100 text-amber-700">
+            Belum Terhubung
+          </span>
+        </div>
+      </div>
+
+      <nav class="p-3 space-y-1 text-xs font-semibold">
+        <button onclick="switchTab('produk')" id="tab-produk" class="tab-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#FE2C55] text-white text-left">
+          <span>📦</span> Produk & Tambah Link
+        </button>
+        <button onclick="switchTab('refresh')" id="tab-refresh" class="tab-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-gray-700 hover:bg-gray-100 text-left">
+          <span>🔄</span> Monitor Refresh Harga
+        </button>
+        <button onclick="switchTab('jadwal')" id="tab-jadwal" class="tab-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-gray-700 hover:bg-gray-100 text-left">
+          <span>⏰</span> Jadwal & Setting
+        </button>
+      </nav>
+    </div>
+
+    <div class="p-4 border-t text-[11px] text-gray-500 space-y-2">
+      <div>🕒 Waktu: <span id="wibClock" class="font-mono font-semibold text-gray-800">--:--:-- WIB</span></div>
+      <a href="index.html" target="_blank" class="block w-full text-center px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold rounded-xl">
+        Lihat Katalog Publik ↗
+      </a>
+    </div>
+  </aside>
+
+  <!-- Konten Utama -->
+  <main class="flex-1 p-4 md:p-6 max-w-6xl w-full mx-auto">
     <!-- Notifikasi -->
     <div id="toast" class="hidden mb-4 p-3 rounded-xl text-xs font-medium"></div>
 
     <!-- TAB 1: PRODUK & TAMBAH LINK -->
     <section id="section-produk" class="space-y-4">
-      <!-- Form Tambah Link -->
       <div class="bg-white rounded-2xl shadow-sm p-4 border border-gray-100">
         <h2 class="text-sm font-bold text-gray-900 mb-1">Tambah Link Produk Baru</h2>
         <p class="text-[11px] text-gray-500 mb-3">
-          Tempel 1 atau banyak link TikTok Affiliate (satu link per baris). Sistem akan membuat Issue otomatis dan menarik harga via Playwright.
+          Tempel 1 atau banyak link TikTok Affiliate (satu link per baris). Sistem akan otomatis mengambil harga & menentukan kategori standar TikTok Shop.
         </p>
         <textarea id="bulkLinks" rows="3" placeholder="https://vt.tokopedia.com/t/...&#10;https://vt.tiktok.com/..."
           class="w-full p-3 text-xs border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FE2C55]"></textarea>
         <div class="mt-2.5 flex items-center justify-between">
-          <span class="text-[11px] text-gray-400">Otomatis diproses oleh workflow Add Product.</span>
+          <span class="text-[11px] text-gray-400">Otomatis diproses oleh workflow GitHub Actions.</span>
           <button onclick="submitNewLinks()" id="btnAddLinks"
             class="px-4 py-2 bg-[#FE2C55] hover:bg-[#e0244a] text-white text-xs font-semibold rounded-xl transition">
             + Kirim & Proses Link
@@ -59,14 +73,13 @@
         </div>
       </div>
 
-      <!-- Daftar Produk -->
       <div class="bg-white rounded-2xl shadow-sm p-4 border border-gray-100">
-        <div class="flex items-center justify-between mb-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h2 class="text-sm font-bold text-gray-900">
             Daftar Produk di Katalog (<span id="prodCount">0</span>)
           </h2>
           <button onclick="loadProducts()" class="text-xs text-[#FE2C55] font-semibold hover:underline">
-            ↻ Muat Ulang
+            ↻ Muat Ulang Data
           </button>
         </div>
         <div class="overflow-x-auto">
@@ -74,10 +87,10 @@
             <thead>
               <tr class="border-b text-gray-500 text-[11px]">
                 <th class="py-2 pr-3">Produk</th>
-                <th class="py-2 px-2">Kategori</th>
-                <th class="py-2 px-2">Harga Promo</th>
+                <th class="py-2 px-2">Kategori (TikTok)</th>
+                <th class="py-2 px-2">Harga Terbaru</th>
                 <th class="py-2 px-2">Normal</th>
-                <th class="py-2 px-2">Tanggal Insert / Update</th>
+                <th class="py-2 px-2">Insert / Terakhir Cek (WIB)</th>
                 <th class="py-2 pl-2 text-right">Aksi</th>
               </tr>
             </thead>
@@ -93,8 +106,8 @@
     <section id="section-refresh" class="hidden space-y-4">
       <div class="bg-white rounded-2xl shadow-sm p-4 border border-gray-100 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-sm font-bold text-gray-900">Kontrol Refresh Harga</h2>
-          <p class="text-[11px] text-gray-500">Pantau riwayat berjalannya workflow otomatis & picu update harga kapan saja.</p>
+          <h2 class="text-sm font-bold text-gray-900">Kontrol Refresh Harga Otomatis</h2>
+          <p class="text-[11px] text-gray-500">Picu update harga & perapihan kategori otomatis sekarang atau pantau riwayat eksekusi (WIB).</p>
         </div>
         <button onclick="triggerRefreshWorkflow()" id="btnTriggerRefresh"
           class="px-4 py-2 bg-black hover:bg-gray-800 text-white text-xs font-semibold rounded-xl transition">
@@ -104,35 +117,34 @@
 
       <div class="bg-white rounded-2xl shadow-sm p-4 border border-gray-100">
         <div class="flex items-center justify-between mb-3">
-          <h3 class="text-sm font-bold text-gray-900">Riwayat Eksekusi GitHub Actions</h3>
+          <h3 class="text-sm font-bold text-gray-900">Riwayat Eksekusi GitHub Actions (UTC+7 / WIB)</h3>
           <button onclick="loadWorkflowRuns()" class="text-xs text-[#FE2C55] font-semibold hover:underline">
             ↻ Refresh Log
           </button>
         </div>
         <div id="workflowRunsList" class="space-y-2 text-xs">
-          <p class="text-gray-400 text-center py-6">Hubungkan Token GitHub di tab Jadwal & Setting untuk melihat riwayat.</p>
+          <p class="text-gray-400 text-center py-6">Hubungkan Token GitHub di menu Jadwal & Setting untuk melihat riwayat.</p>
         </div>
       </div>
     </section>
 
     <!-- TAB 3: JADWAL & SETTING -->
     <section id="section-jadwal" class="hidden space-y-4">
-      <!-- Koneksi GitHub -->
       <div class="bg-white rounded-2xl shadow-sm p-4 border border-gray-100">
         <h2 class="text-sm font-bold text-gray-900 mb-1">Koneksi Repository GitHub</h2>
         <p class="text-[11px] text-gray-500 mb-3">Token hanya disimpan di browser ini (localStorage) agar aman.</p>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
           <div>
             <label class="block text-gray-600 mb-1 font-medium">Owner / Username</label>
-            <input id="cfgOwner" type="text" value="masmasngonten" class="w-full px-3 py-2 border rounded-lg">
+            <input id="cfgOwner" type="text" class="w-full px-3 py-2 border rounded-lg">
           </div>
           <div>
             <label class="block text-gray-600 mb-1 font-medium">Nama Repository</label>
-            <input id="cfgRepo" type="text" value="diskontiktok" class="w-full px-3 py-2 border rounded-lg">
+            <input id="cfgRepo" type="text" class="w-full px-3 py-2 border rounded-lg">
           </div>
           <div>
             <label class="block text-gray-600 mb-1 font-medium">Branch</label>
-            <input id="cfgBranch" type="text" value="main" class="w-full px-3 py-2 border rounded-lg">
+            <input id="cfgBranch" type="text" class="w-full px-3 py-2 border rounded-lg">
           </div>
         </div>
         <div class="mt-3 text-xs">
@@ -147,25 +159,24 @@
         </div>
       </div>
 
-      <!-- Setting Jadwal Cron -->
       <div class="bg-white rounded-2xl shadow-sm p-4 border border-gray-100">
-        <h2 class="text-sm font-bold text-gray-900 mb-1">Setting Jadwal Refresh Harga</h2>
+        <h2 class="text-sm font-bold text-gray-900 mb-1">Setting Jadwal Refresh Harga (UTC+7 / WIB)</h2>
         <p class="text-[11px] text-gray-500 mb-3">
-          Pilih frekuensi pengecekan harga otomatis. Panel akan memperbarui file <code>.github/workflows/refresh_harga.yml</code> secara langsung.
+          Pilih jadwal dalam waktu <strong>WIB (UTC+7)</strong>. Sistem otomatis mengonversinya ke format cron GitHub Actions (UTC).
         </p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div>
-            <label class="block text-gray-600 mb-1 font-medium">Pilihan Cepat</label>
+            <label class="block text-gray-600 mb-1 font-medium">Pilihan Jadwal (WIB)</label>
             <select id="cronPreset" onchange="applyCronPreset()" class="w-full px-3 py-2 border rounded-lg bg-white">
               <option value="0 0,12 * * *">2x Sehari (07:00 & 19:00 WIB)</option>
               <option value="0 0,6,12 * * *">3x Sehari (07:00, 13:00, 19:00 WIB)</option>
               <option value="0 0 * * *">1x Sehari (07:00 WIB)</option>
-              <option value="0 */6 * * *">Setiap 6 Jam</option>
-              <option value="custom">Kustom (Cron Expression)</option>
+              <option value="0 */6 * * *">Setiap 6 Jam (01, 07, 13, 19 WIB)</option>
+              <option value="custom">Kustom (Cron Expression UTC)</option>
             </select>
           </div>
           <div>
-            <label class="block text-gray-600 mb-1 font-medium">Cron Expression (UTC)</label>
+            <label class="block text-gray-600 mb-1 font-medium">Cron Expression (UTC di GitHub)</label>
             <input id="cronInput" type="text" value="0 0,12 * * *" class="w-full px-3 py-2 border rounded-lg font-mono">
           </div>
         </div>
@@ -177,7 +188,7 @@
         </div>
       </div>
     </section>
-  </div>
+  </main>
 
   <script>
     const STATE = {
@@ -188,6 +199,31 @@
       products: []
     };
 
+    function updateWibClock() {
+      const str = new Date().toLocaleTimeString('id-ID', {
+        timeZone: 'Asia/Jakarta',
+        hour12: false
+      });
+      document.getElementById('wibClock').textContent = `${str} WIB`;
+    }
+
+    function formatWibDate(isoStr) {
+      return new Date(isoStr).toLocaleString('id-ID', {
+        timeZone: 'Asia/Jakarta',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      }) + ' WIB';
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('sidebarOverlay').classList.toggle('hidden');
+    }
+
     function showToast(msg, type = 'success') {
       const el = document.getElementById('toast');
       el.className = `mb-4 p-3 rounded-xl text-xs font-medium ${
@@ -195,17 +231,17 @@
       }`;
       el.textContent = msg;
       el.classList.remove('hidden');
-      setTimeout(() => el.classList.add('hidden'), 5000);
+      setTimeout(() => el.classList.add('hidden'), 6000);
     }
 
     function updateBadge() {
       const b = document.getElementById('connBadge');
       if (STATE.token) {
-        b.textContent = 'Token Tersimpan';
-        b.className = 'px-2.5 py-1 text-[11px] font-semibold rounded-full bg-emerald-100 text-emerald-700';
+        b.textContent = 'Sudah Terhubung';
+        b.className = 'inline-block px-2.5 py-1 text-[11px] font-semibold rounded-full bg-emerald-100 text-emerald-700';
       } else {
         b.textContent = 'Belum Terhubung';
-        b.className = 'px-2.5 py-1 text-[11px] font-semibold rounded-full bg-amber-100 text-amber-700';
+        b.className = 'inline-block px-2.5 py-1 text-[11px] font-semibold rounded-full bg-amber-100 text-amber-700';
       }
     }
 
@@ -214,11 +250,15 @@
         document.getElementById(`section-${t}`).classList.toggle('hidden', t !== name);
         const btn = document.getElementById(`tab-${t}`);
         if (t === name) {
-          btn.className = 'tab-btn px-4 py-2 rounded-xl bg-[#FE2C55] text-white whitespace-nowrap';
+          btn.className = 'tab-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#FE2C55] text-white text-left';
         } else {
-          btn.className = 'tab-btn px-4 py-2 rounded-xl bg-white text-gray-700 border whitespace-nowrap';
+          btn.className = 'tab-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-gray-700 hover:bg-gray-100 text-left';
         }
       });
+      if (window.innerWidth < 768) {
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+        document.getElementById('sidebarOverlay').classList.add('hidden');
+      }
       if (name === 'refresh') loadWorkflowRuns();
       if (name === 'jadwal') loadCurrentCron();
     }
@@ -244,6 +284,19 @@
       };
     }
 
+    function encodeBase64Utf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin);
+    }
+
+    function decodeBase64Utf8(b64) {
+      const bin = atob(b64.replace(/\n/g, ''));
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      return new TextDecoder().decode(bytes);
+    }
+
     async function loadProducts() {
       try {
         const res = await fetch('products.json?t=' + Date.now());
@@ -256,32 +309,43 @@
           return;
         }
 
-        tbody.innerHTML = STATE.products.map(p => `
-          <tr class="hover:bg-gray-50">
-            <td class="py-2.5 pr-3">
-              <div class="flex items-center gap-2.5">
-                <img src="${p.image}" class="w-10 h-10 rounded-lg object-cover bg-gray-100 shrink-0">
-                <div class="min-w-0">
-                  <div class="font-medium text-gray-900 line-clamp-1">${p.title}</div>
-                  <a href="${p.affiliate_url}" target="_blank" class="text-[10px] text-blue-600 hover:underline line-clamp-1">
-                    ${p.affiliate_url}
-                  </a>
+        tbody.innerHTML = STATE.products.map((p, idx) => {
+          const prev = p.previous_promo_price && p.previous_promo_price !== p.promo_price
+            ? `<div class="text-[10px] text-gray-400">Sebelumnya: ${p.previous_promo_price}</div>`
+            : '';
+          return `
+            <tr class="hover:bg-gray-50">
+              <td class="py-2.5 pr-3">
+                <div class="flex items-center gap-2.5">
+                  <img src="${p.image}" class="w-10 h-10 rounded-lg object-cover bg-gray-100 shrink-0">
+                  <div class="min-w-0">
+                    <div class="font-medium text-gray-900 line-clamp-1">${p.title}</div>
+                    <a href="${p.affiliate_url}" target="_blank" class="text-[10px] text-blue-600 hover:underline line-clamp-1">
+                      ${p.affiliate_url}
+                    </a>
+                  </div>
                 </div>
-              </div>
-            </td>
-            <td class="py-2.5 px-2 whitespace-nowrap">
-              <span class="px-2 py-0.5 bg-gray-100 rounded-full text-[10px]">${p.category || '-'}</span>
-            </td>
-            <td class="py-2.5 px-2 font-bold text-[#FE2C55] whitespace-nowrap">${p.promo_price || '-'}</td>
-            <td class="py-2.5 px-2 text-gray-400 line-through whitespace-nowrap">${p.normal_price || '-'}</td>
-            <td class="py-2.5 px-2 text-gray-500 whitespace-nowrap">${p.updated_at || '-'}</td>
-            <td class="py-2.5 pl-2 text-right whitespace-nowrap">
-              <button onclick="deleteProduct('${p.id}')" class="px-2 py-1 text-[10px] bg-red-50 text-red-600 hover:bg-red-100 rounded-lg font-semibold">
-                Hapus
-              </button>
-            </td>
-          </tr>
-        `).join('');
+              </td>
+              <td class="py-2.5 px-2 whitespace-nowrap">
+                <span class="px-2 py-0.5 bg-gray-100 rounded-full text-[10px] font-medium">${p.category || 'Lainnya'}</span>
+              </td>
+              <td class="py-2.5 px-2 whitespace-nowrap">
+                <div class="font-bold text-[#FE2C55]">${p.promo_price || '-'}</div>
+                ${prev}
+              </td>
+              <td class="py-2.5 px-2 text-gray-400 line-through whitespace-nowrap">${p.normal_price || '-'}</td>
+              <td class="py-2.5 px-2 text-gray-500 whitespace-nowrap text-[11px]">
+                <div>In: ${p.inserted_at || p.updated_at || '-'}</div>
+                <div class="text-[10px] text-emerald-600">Cek: ${p.last_checked_at || p.updated_at || '-'}</div>
+              </td>
+              <td class="py-2.5 pl-2 text-right whitespace-nowrap">
+                <button onclick="deleteProductByIndex(${idx})" class="px-2.5 py-1 text-[10px] bg-red-50 text-red-600 hover:bg-red-100 rounded-lg font-semibold">
+                  Hapus
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
       } catch (e) {
         showToast('Gagal memuat products.json: ' + e.message, 'error');
       }
@@ -304,7 +368,7 @@
           method: 'POST',
           headers: ghHeaders(),
           body: JSON.stringify({
-            title: `Panel Input ${new Date().toLocaleString('id-ID')}`,
+            title: `Panel Input ${formatWibDate(new Date().toISOString())}`,
             body: raw
           })
         });
@@ -319,40 +383,56 @@
       }
     }
 
-    async function deleteProduct(id) {
+    async function deleteProductByIndex(index) {
       if (!STATE.token) {
         switchTab('jadwal');
         return showToast('Masukkan GitHub Token dulu untuk menghapus produk.', 'error');
       }
-      if (!confirm('Hapus produk ini dari katalog?')) return;
+      const target = STATE.products[index];
+      if (!target) return showToast('Produk tidak ditemukan.', 'error');
+      if (!confirm(`Hapus "${target.title}" dari katalog?`)) return;
 
       try {
         const path = 'products.json';
-        const getRes = await fetch(`https://api.github.com/repos/${STATE.owner}/${STATE.repo}/contents/${path}?ref=${STATE.branch}`, {
-          headers: ghHeaders()
-        });
-        if (!getRes.ok) throw new Error(`HTTP ${getRes.status}`);
+        // Ambil versi paling baru langsung dari GitHub API agar SHA selalu valid
+        const getRes = await fetch(
+          `https://api.github.com/repos/${STATE.owner}/${STATE.repo}/contents/${path}?ref=${STATE.branch}&t=${Date.now()}`,
+          { headers: ghHeaders() }
+        );
+        if (!getRes.ok) throw new Error(`Gagal baca GitHub API (HTTP ${getRes.status})`);
         const fileData = await getRes.json();
+        const remoteList = JSON.parse(decodeBase64Utf8(fileData.content));
 
-        const updated = STATE.products.filter(p => p.id !== id);
-        const contentB64 = btoa(unescape(encodeURIComponent(JSON.stringify(updated, null, 2))));
+        // Filter berdasarkan URL atau ID agar tidak salah hapus
+        const updated = remoteList.filter(p => !(p.id === target.id && p.affiliate_url === target.affiliate_url));
+        if (updated.length === remoteList.length) {
+          throw new Error('Produk sudah dihapus sebelumnya atau berubah di repository.');
+        }
 
         const putRes = await fetch(`https://api.github.com/repos/${STATE.owner}/${STATE.repo}/contents/${path}`, {
           method: 'PUT',
           headers: ghHeaders(),
           body: JSON.stringify({
-            message: `Hapus produk ${id} via Panel Admin`,
-            content: contentB64,
+            message: `Hapus produk via Panel Admin`,
+            content: encodeBase64Utf8(JSON.stringify(updated, null, 2)),
             sha: fileData.sha,
             branch: STATE.branch
           })
         });
-        if (!putRes.ok) throw new Error(`HTTP ${putRes.status}`);
+        if (!putRes.ok) throw new Error(`Gagal update GitHub (HTTP ${putRes.status})`);
+
         STATE.products = updated;
-        loadProducts();
-        showToast('Produk berhasil dihapus dari repository. Katalog ter-update dalam ~30 detik.');
+        document.getElementById('prodCount').textContent = updated.length;
+        showToast('Produk berhasil dihapus! Katalog publik akan ter-update dalam ~30 detik.');
+        // Render ulang dari state baru agar tidak menunggu cache GitHub Pages
+        const tbody = document.getElementById('productTableBody');
+        if (!updated.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-gray-400">Belum ada produk.</td></tr>';
+        } else {
+          setTimeout(loadProducts, 2000);
+        }
       } catch (e) {
-        showToast('Gagal menghapus produk: ' + e.message, 'error');
+        showToast('Gagal menghapus: ' + e.message, 'error');
       }
     }
 
@@ -403,12 +483,11 @@
             ? (ok ? '<span class="px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded-full text-[10px] font-bold">Sukses</span>'
                   : '<span class="px-2 py-0.5 bg-red-100 text-red-700 rounded-full text-[10px] font-bold">' + (r.conclusion || 'Gagal') + '</span>')
             : '<span class="px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full text-[10px] font-bold">' + r.status + '</span>';
-          const time = new Date(r.created_at).toLocaleString('id-ID');
           return `
             <div class="p-3 border rounded-xl flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div class="font-semibold text-gray-900">${r.name}</div>
-                <div class="text-[11px] text-gray-500">${time} • Pemicu: ${r.event}</div>
+                <div class="text-[11px] text-gray-500">${formatWibDate(r.created_at)} • Pemicu: ${r.event}</div>
               </div>
               <div class="flex items-center gap-2">
                 ${badge}
@@ -435,11 +514,9 @@
         });
         if (!res.ok) return;
         const data = await res.json();
-        const text = decodeURIComponent(escape(atob(data.content)));
+        const text = decodeBase64Utf8(data.content);
         const match = text.match(/cron:\s*["']([^"']+)["']/);
-        if (match) {
-          document.getElementById('cronInput').value = match[1];
-        }
+        if (match) document.getElementById('cronInput').value = match[1];
       } catch (e) {}
     }
 
@@ -459,16 +536,15 @@
         });
         if (!getRes.ok) throw new Error(`File workflow tidak ditemukan (HTTP ${getRes.status})`);
         const fileData = await getRes.json();
-        const oldText = decodeURIComponent(escape(atob(fileData.content)));
+        const oldText = decodeBase64Utf8(fileData.content);
         const newText = oldText.replace(/cron:\s*["'][^"']+["']/, `cron: "${newCron}"`);
-        const contentB64 = btoa(unescape(encodeURIComponent(newText)));
 
         const putRes = await fetch(`https://api.github.com/repos/${STATE.owner}/${STATE.repo}/contents/${path}`, {
           method: 'PUT',
           headers: ghHeaders(),
           body: JSON.stringify({
             message: `Update jadwal refresh harga ke "${newCron}"`,
-            content: contentB64,
+            content: encodeBase64Utf8(newText),
             sha: fileData.sha,
             branch: STATE.branch
           })
@@ -489,6 +565,8 @@
     document.getElementById('cfgBranch').value = STATE.branch;
     document.getElementById('cfgToken').value = STATE.token;
     updateBadge();
+    updateWibClock();
+    setInterval(updateWibClock, 1000);
     loadProducts();
   </script>
 </body>
