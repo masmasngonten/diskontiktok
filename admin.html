@@ -569,5 +569,22 @@
     setInterval(updateWibClock, 1000);
     loadProducts();
   </script>
+  <!-- Modal Konfirmasi Hapus -->
+<div id="deleteModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+  <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 border border-gray-100">
+    <h3 class="text-sm font-bold text-gray-900">Konfirmasi Hapus</h3>
+    <p id="deleteModalText" class="text-xs text-gray-600 mt-1.5 leading-relaxed">
+      Apakah Anda yakin ingin menghapus produk ini?
+    </p>
+    <div class="mt-4 flex justify-end gap-2">
+      <button onclick="closeDeleteModal()" class="px-4 py-2 text-xs font-semibold bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl">
+        Tidak
+      </button>
+      <button id="confirmDeleteBtn" onclick="confirmDeleteProduct()" class="px-4 py-2 text-xs font-semibold bg-red-600 hover:bg-red-700 text-white rounded-xl">
+        Ya, Hapus
+      </button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
