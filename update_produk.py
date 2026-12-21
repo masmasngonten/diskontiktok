@@ -1,3 +1,4 @@
+import html
 import json
 import os
 import re
@@ -9,8 +10,26 @@ PRODUCTS_FILE = "products.json"
 ISSUE_BODY = os.environ.get("ISSUE_BODY", "").strip()
 ISSUE_NUMBER = os.environ.get("ISSUE_NUMBER", "0")
 
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
+}
 
-def fetch_og(url: str) -> dict:
+
+def resolve_redirect(url: str) -> str:
+    """Ikuti shortlink (vt.tokopedia.com / vt.tiktok.com) ke URL produk asli."""
+    req = urllib.request.Request(url, headers=HEADERS)
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            final_url = resp.geturl()
+            print(f"Resolved URL: {final_url}")
+            return final_url
+    except Exception as e:
+        print(f"Gagal resolve redirect: {e}")
+        return url
+
+
+def fetch_og_microlink(url: str) -> dict:
     api_url = "https://api.microlink.io/?url=" + urllib.parse.quote(url, safe="")
     req = urllib.request.Request(api_url, headers={"User-Agent": "Mozilla/5.0"})
     try:
@@ -20,12 +39,54 @@ def fetch_og(url: str) -> dict:
                 d = data["data"]
                 img = d.get("image", {})
                 return {
-                    "title": d.get("title") or "",
-                    "image": img.get("url") if isinstance(img, dict) else "",
+                    "title": (d.get("title") or "").strip(),
+                    "image": (img.get("url") if isinstance(img, dict) else "") or "",
                 }
     except Exception as e:
-        print(f"Gagal ambil OG: {e}")
+        print(f"Microlink error: {e}")
     return {"title": "", "image": ""}
+
+
+def fetch_og_direct(url: str) -> dict:
+    """Fallback: baca langsung meta og:title dan og:image dari HTML."""
+    req = urllib.request.Request(url, headers=HEADERS)
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            content = resp.read().decode("utf-8", errors="ignore")
+            title_match = re.search(
+                r'<meta[^>]+property=["\']og:title["\'][^>]+content=["\']([^"\']+)["\']',
+                content,
+                re.I,
+            ) or re.search(r"<title[^>]*>([^<]+)</title>", content, re.I)
+            img_match = re.search(
+                r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']',
+                content,
+                re.I,
+            )
+            return {
+                "title": html.unescape(title_match.group(1)).strip() if title_match else "",
+                "image": html.unescape(img_match.group(1)).strip() if img_match else "",
+            }
+    except Exception as e:
+        print(f"Direct OG error: {e}")
+    return {"title": "", "image": ""}
+
+
+def fetch_og(url: str) -> dict:
+    # 1. Coba resolve shortlink dulu
+    final_url = resolve_redirect(url)
+
+    # 2. Coba baca langsung OG dari HTML
+    og = fetch_og_direct(final_url)
+    if og["title"] and og["image"]:
+        return og
+
+    # 3. Kalau masih kurang, coba lewat Microlink pakai URL asli
+    ml = fetch_og_microlink(final_url)
+    return {
+        "title": og["title"] or ml["title"],
+        "image": og["image"] or ml["image"],
+    }
 
 
 def parse_price(text: str) -> int:
@@ -85,6 +146,8 @@ def main():
         return
 
     og = fetch_og(item["affiliate_url"])
+    print("Hasil OG:", og)
+
     title = item["title"] or og["title"] or "Produk Promo TikTok"
     image = item["image"] or og["image"] or "https://via.placeholder.com/400x400?text=Promo+TikTok"
 
@@ -112,7 +175,6 @@ def main():
         with open(PRODUCTS_FILE, "r", encoding="utf-8") as f:
             products = json.load(f)
 
-    # Tambahkan ke paling atas
     products.insert(0, new_product)
 
     with open(PRODUCTS_FILE, "w", encoding="utf-8") as f:
