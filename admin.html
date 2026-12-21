@@ -190,6 +190,24 @@
     </section>
   </main>
 
+  <!-- Modal Konfirmasi Hapus -->
+  <div id="deleteModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 border border-gray-100">
+      <h3 class="text-sm font-bold text-gray-900">Konfirmasi Hapus</h3>
+      <p id="deleteModalText" class="text-xs text-gray-600 mt-1.5 leading-relaxed">
+        Apakah Anda yakin ingin menghapus produk ini?
+      </p>
+      <div class="mt-4 flex justify-end gap-2">
+        <button onclick="closeDeleteModal()" class="px-4 py-2 text-xs font-semibold bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl">
+          Tidak
+        </button>
+        <button id="confirmDeleteBtn" onclick="confirmDeleteProduct()" class="px-4 py-2 text-xs font-semibold bg-red-600 hover:bg-red-700 text-white rounded-xl">
+          Ya, Hapus
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const STATE = {
       owner: localStorage.getItem('dt_owner') || 'masmasngonten',
@@ -198,6 +216,8 @@
       token: localStorage.getItem('dt_token') || '',
       products: []
     };
+
+    let pendingDeleteIndex = null;
 
     function updateWibClock() {
       const str = new Date().toLocaleTimeString('id-ID', {
@@ -297,55 +317,59 @@
       return new TextDecoder().decode(bytes);
     }
 
+    function renderProductTable() {
+      document.getElementById('prodCount').textContent = STATE.products.length;
+      const tbody = document.getElementById('productTableBody');
+
+      if (!STATE.products.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-gray-400">Belum ada produk.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = STATE.products.map((p, idx) => {
+        const prev = p.previous_promo_price && p.previous_promo_price !== p.promo_price
+          ? `<div class="text-[10px] text-gray-400">Sebelumnya: ${p.previous_promo_price}</div>`
+          : '';
+        return `
+          <tr class="hover:bg-gray-50">
+            <td class="py-2.5 pr-3">
+              <div class="flex items-center gap-2.5">
+                <img src="${p.image}" class="w-10 h-10 rounded-lg object-cover bg-gray-100 shrink-0">
+                <div class="min-w-0">
+                  <div class="font-medium text-gray-900 line-clamp-1">${p.title}</div>
+                  <a href="${p.affiliate_url}" target="_blank" class="text-[10px] text-blue-600 hover:underline line-clamp-1">
+                    ${p.affiliate_url}
+                  </a>
+                </div>
+              </div>
+            </td>
+            <td class="py-2.5 px-2 whitespace-nowrap">
+              <span class="px-2 py-0.5 bg-gray-100 rounded-full text-[10px] font-medium">${p.category || 'Lainnya'}</span>
+            </td>
+            <td class="py-2.5 px-2 whitespace-nowrap">
+              <div class="font-bold text-[#FE2C55]">${p.promo_price || '-'}</div>
+              ${prev}
+            </td>
+            <td class="py-2.5 px-2 text-gray-400 line-through whitespace-nowrap">${p.normal_price || '-'}</td>
+            <td class="py-2.5 px-2 text-gray-500 whitespace-nowrap text-[11px]">
+              <div>In: ${p.inserted_at || p.updated_at || '-'}</div>
+              <div class="text-[10px] text-emerald-600">Cek: ${p.last_checked_at || p.updated_at || '-'}</div>
+            </td>
+            <td class="py-2.5 pl-2 text-right whitespace-nowrap">
+              <button onclick="openDeleteModal(${idx})" class="px-2.5 py-1 text-[10px] bg-red-50 text-red-600 hover:bg-red-100 rounded-lg font-semibold">
+                Hapus
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
     async function loadProducts() {
       try {
         const res = await fetch('products.json?t=' + Date.now());
         STATE.products = await res.json();
-        document.getElementById('prodCount').textContent = STATE.products.length;
-        const tbody = document.getElementById('productTableBody');
-
-        if (!STATE.products.length) {
-          tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-gray-400">Belum ada produk.</td></tr>';
-          return;
-        }
-
-        tbody.innerHTML = STATE.products.map((p, idx) => {
-          const prev = p.previous_promo_price && p.previous_promo_price !== p.promo_price
-            ? `<div class="text-[10px] text-gray-400">Sebelumnya: ${p.previous_promo_price}</div>`
-            : '';
-          return `
-            <tr class="hover:bg-gray-50">
-              <td class="py-2.5 pr-3">
-                <div class="flex items-center gap-2.5">
-                  <img src="${p.image}" class="w-10 h-10 rounded-lg object-cover bg-gray-100 shrink-0">
-                  <div class="min-w-0">
-                    <div class="font-medium text-gray-900 line-clamp-1">${p.title}</div>
-                    <a href="${p.affiliate_url}" target="_blank" class="text-[10px] text-blue-600 hover:underline line-clamp-1">
-                      ${p.affiliate_url}
-                    </a>
-                  </div>
-                </div>
-              </td>
-              <td class="py-2.5 px-2 whitespace-nowrap">
-                <span class="px-2 py-0.5 bg-gray-100 rounded-full text-[10px] font-medium">${p.category || 'Lainnya'}</span>
-              </td>
-              <td class="py-2.5 px-2 whitespace-nowrap">
-                <div class="font-bold text-[#FE2C55]">${p.promo_price || '-'}</div>
-                ${prev}
-              </td>
-              <td class="py-2.5 px-2 text-gray-400 line-through whitespace-nowrap">${p.normal_price || '-'}</td>
-              <td class="py-2.5 px-2 text-gray-500 whitespace-nowrap text-[11px]">
-                <div>In: ${p.inserted_at || p.updated_at || '-'}</div>
-                <div class="text-[10px] text-emerald-600">Cek: ${p.last_checked_at || p.updated_at || '-'}</div>
-              </td>
-              <td class="py-2.5 pl-2 text-right whitespace-nowrap">
-                <button onclick="deleteProductByIndex(${idx})" class="px-2.5 py-1 text-[10px] bg-red-50 text-red-600 hover:bg-red-100 rounded-lg font-semibold">
-                  Hapus
-                </button>
-              </td>
-            </tr>
-          `;
-        }).join('');
+        renderProductTable();
       } catch (e) {
         showToast('Gagal memuat products.json: ' + e.message, 'error');
       }
@@ -383,18 +407,36 @@
       }
     }
 
-    async function deleteProductByIndex(index) {
+    function openDeleteModal(index) {
       if (!STATE.token) {
         switchTab('jadwal');
         return showToast('Masukkan GitHub Token dulu untuk menghapus produk.', 'error');
       }
       const target = STATE.products[index];
       if (!target) return showToast('Produk tidak ditemukan.', 'error');
-      if (!confirm(`Hapus "${target.title}" dari katalog?`)) return;
+
+      pendingDeleteIndex = index;
+      document.getElementById('deleteModalText').textContent =
+        `Apakah Anda yakin ingin menghapus produk "${target.title}"?`;
+      document.getElementById('deleteModal').classList.remove('hidden');
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteIndex = null;
+      document.getElementById('deleteModal').classList.add('hidden');
+    }
+
+    async function confirmDeleteProduct() {
+      if (pendingDeleteIndex === null) return;
+      const target = STATE.products[pendingDeleteIndex];
+      if (!target) return closeDeleteModal();
+
+      const btn = document.getElementById('confirmDeleteBtn');
+      btn.disabled = true;
+      btn.textContent = 'Menghapus...';
 
       try {
         const path = 'products.json';
-        // Ambil versi paling baru langsung dari GitHub API agar SHA selalu valid
         const getRes = await fetch(
           `https://api.github.com/repos/${STATE.owner}/${STATE.repo}/contents/${path}?ref=${STATE.branch}&t=${Date.now()}`,
           { headers: ghHeaders() }
@@ -403,7 +445,6 @@
         const fileData = await getRes.json();
         const remoteList = JSON.parse(decodeBase64Utf8(fileData.content));
 
-        // Filter berdasarkan URL atau ID agar tidak salah hapus
         const updated = remoteList.filter(p => !(p.id === target.id && p.affiliate_url === target.affiliate_url));
         if (updated.length === remoteList.length) {
           throw new Error('Produk sudah dihapus sebelumnya atau berubah di repository.');
@@ -422,17 +463,14 @@
         if (!putRes.ok) throw new Error(`Gagal update GitHub (HTTP ${putRes.status})`);
 
         STATE.products = updated;
-        document.getElementById('prodCount').textContent = updated.length;
-        showToast('Produk berhasil dihapus! Katalog publik akan ter-update dalam ~30 detik.');
-        // Render ulang dari state baru agar tidak menunggu cache GitHub Pages
-        const tbody = document.getElementById('productTableBody');
-        if (!updated.length) {
-          tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-gray-400">Belum ada produk.</td></tr>';
-        } else {
-          setTimeout(loadProducts, 2000);
-        }
+        renderProductTable();
+        closeDeleteModal();
+        showToast('Produk berhasil dihapus dari daftar! Katalog publik ikut ter-update ~30 detik.');
       } catch (e) {
         showToast('Gagal menghapus: ' + e.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Ya, Hapus';
       }
     }
 
@@ -569,22 +607,5 @@
     setInterval(updateWibClock, 1000);
     loadProducts();
   </script>
-  <!-- Modal Konfirmasi Hapus -->
-<div id="deleteModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-  <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 border border-gray-100">
-    <h3 class="text-sm font-bold text-gray-900">Konfirmasi Hapus</h3>
-    <p id="deleteModalText" class="text-xs text-gray-600 mt-1.5 leading-relaxed">
-      Apakah Anda yakin ingin menghapus produk ini?
-    </p>
-    <div class="mt-4 flex justify-end gap-2">
-      <button onclick="closeDeleteModal()" class="px-4 py-2 text-xs font-semibold bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl">
-        Tidak
-      </button>
-      <button id="confirmDeleteBtn" onclick="confirmDeleteProduct()" class="px-4 py-2 text-xs font-semibold bg-red-600 hover:bg-red-700 text-white rounded-xl">
-        Ya, Hapus
-      </button>
-    </div>
-  </div>
-</div>
 </body>
 </html>
