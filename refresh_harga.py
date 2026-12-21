@@ -1,37 +1,16 @@
 import json
 import os
 import re
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from playwright.sync_api import sync_playwright
+from update_produk import detect_category, format_rp, extract_prices
 
 PRODUCTS_FILE = "products.json"
+WIB = timezone(timedelta(hours=7))
 
 
-def format_rp(num: int) -> str:
-    return "Rp" + f"{num:,}".replace(",", ".") if num > 0 else ""
-
-
-def extract_prices(page_text: str) -> tuple[int, int]:
-    matches = re.findall(r"Rp\s?([\d\.]+)", page_text)
-    nums = []
-    for m in matches:
-        digits = re.sub(r"[^\d]", "", m)
-        if digits.isdigit():
-            val = int(digits)
-            if 1000 <= val <= 50_000_000:
-                nums.append(val)
-
-    if not nums:
-        return 0, 0
-
-    unique_nums = list(dict.fromkeys(nums))
-    promo = unique_nums[0]
-    normal = 0
-    for n in unique_nums[1:]:
-        if n > promo:
-            normal = n
-            break
-    return normal, promo
+def now_wib() -> str:
+    return datetime.now(WIB).strftime("%d/%m/%Y %H:%M WIB")
 
 
 def main():
@@ -47,6 +26,8 @@ def main():
         return
 
     updated_count = 0
+    ts_wib = now_wib()
+
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         context = browser.new_context(
@@ -60,6 +41,15 @@ def main():
         page = context.new_page()
 
         for item in products:
+            # Rapikan kategori lama agar otomatis sesuai TikTok Shop
+            new_cat = detect_category(item.get("title", ""))
+            if new_cat != item.get("category"):
+                item["category"] = new_cat
+
+            # Pastikan inserted_at ada
+            if not item.get("inserted_at"):
+                item["inserted_at"] = item.get("updated_at") or ts_wib
+
             url = item.get("affiliate_url", "")
             if not url:
                 continue
@@ -71,7 +61,6 @@ def main():
                 body_text = page.inner_text("body")
                 normal_num, promo_num = extract_prices(body_text)
 
-                # Update hanya jika harga baru berhasil terbaca (tidak menimpa jadi kosong)
                 if promo_num > 0:
                     new_promo = format_rp(promo_num)
                     new_normal = format_rp(normal_num) if normal_num > 0 else ""
@@ -81,20 +70,18 @@ def main():
                         else ""
                     )
 
-                    if (
-                        new_promo != item.get("promo_price")
-                        or new_normal != item.get("normal_price")
-                    ):
-                        print(f"  Harga berubah: {item.get('promo_price')} -> {new_promo}")
+                    old_promo = item.get("promo_price", "")
+                    if new_promo != old_promo or new_normal != item.get("normal_price"):
+                        print(f"  Harga berubah: {old_promo} -> {new_promo}")
+                        item["previous_promo_price"] = old_promo if old_promo != "Cek Harga Promo" else ""
                         item["promo_price"] = new_promo
                         item["normal_price"] = new_normal
                         item["discount"] = new_discount
-                        item["badge"] = (
-                            f"Diskon {new_discount}" if new_discount else "Promo Hari Ini"
-                        )
+                        item["badge"] = f"Diskon {new_discount}" if new_discount else "Promo Hari Ini"
                         updated_count += 1
 
-                    item["updated_at"] = datetime.now().strftime("%d/%m/%Y %H:%M")
+                    item["updated_at"] = ts_wib
+                    item["last_checked_at"] = ts_wib
             except Exception as e:
                 print(f"  Gagal cek {url}: {e}")
 
@@ -103,7 +90,7 @@ def main():
     with open(PRODUCTS_FILE, "w", encoding="utf-8") as f:
         json.dump(products, f, ensure_ascii=False, indent=2)
 
-    print(f"Selesai. {updated_count} produk mengalami perubahan harga.")
+    print(f"Selesai ({ts_wib}). {updated_count} produk mengalami perubahan harga.")
 
 
 if __name__ == "__main__":
