@@ -1,9 +1,9 @@
 import json
 import os
-import re
 from datetime import datetime, timedelta, timezone
 from playwright.sync_api import sync_playwright
-from update_produk import detect_category, format_rp, extract_prices
+from scraper_hybrid import fetch_layer1_curl_cffi, fetch_layer2_playwright
+from update_produk import detect_category, format_rp
 
 PRODUCTS_FILE = "products.json"
 WIB = timezone(timedelta(hours=7))
@@ -26,27 +26,19 @@ def main():
         return
 
     updated_count = 0
+    curl_ok = 0
+    pw_used = 0
     ts_wib = now_wib()
 
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        context = browser.new_context(
-            user_agent=(
-                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                "AppleWebKit/537.36 (KHTML, like Gecko) "
-                "Chrome/122.0.0.0 Safari/537.36"
-            ),
-            locale="id-ID",
-        )
-        page = context.new_page()
+    pw_instance = None
+    shared_browser = None
 
+    try:
         for item in products:
-            # Rapikan kategori lama agar otomatis sesuai TikTok Shop
             new_cat = detect_category(item.get("title", ""))
             if new_cat != item.get("category"):
                 item["category"] = new_cat
 
-            # Pastikan inserted_at ada
             if not item.get("inserted_at"):
                 item["inserted_at"] = item.get("updated_at") or ts_wib
 
@@ -55,42 +47,59 @@ def main():
                 continue
 
             print(f"Cek ulang: {item.get('title', url)}")
-            try:
-                page.goto(url, wait_until="domcontentloaded", timeout=30000)
-                page.wait_for_timeout(4000)
-                body_text = page.inner_text("body")
-                normal_num, promo_num = extract_prices(body_text)
 
-                if promo_num > 0:
-                    new_promo = format_rp(promo_num)
-                    new_normal = format_rp(normal_num) if normal_num > 0 else ""
-                    new_discount = (
-                        f"{round((normal_num - promo_num) / normal_num * 100)}%"
-                        if normal_num > promo_num > 0
-                        else ""
-                    )
+            # Layer 1: curl_cffi (irit RAM & cepat)
+            meta = fetch_layer1_curl_cffi(url)
+            if meta["promo_num"] > 0:
+                curl_ok += 1
+                print(f"  ✅ Layer 1 (curl_cffi): {meta['promo_num']}")
+            else:
+                # Layer 2: Lazy launch Playwright hemat hanya saat dibutuhkan
+                if shared_browser is None:
+                    pw_instance = sync_playwright().start()
+                    shared_browser = pw_instance.chromium.launch(headless=True)
+                pw_used += 1
+                print("  ↪ Fallback ke Layer 2 (Playwright hemat)...")
+                meta = fetch_layer2_playwright(url, browser=shared_browser)
 
-                    old_promo = item.get("promo_price", "")
-                    if new_promo != old_promo or new_normal != item.get("normal_price"):
-                        print(f"  Harga berubah: {old_promo} -> {new_promo}")
-                        item["previous_promo_price"] = old_promo if old_promo != "Cek Harga Promo" else ""
-                        item["promo_price"] = new_promo
-                        item["normal_price"] = new_normal
-                        item["discount"] = new_discount
-                        item["badge"] = f"Diskon {new_discount}" if new_discount else "Promo Hari Ini"
-                        updated_count += 1
+            promo_num = meta["promo_num"]
+            normal_num = meta["normal_num"]
 
-                    item["updated_at"] = ts_wib
-                    item["last_checked_at"] = ts_wib
-            except Exception as e:
-                print(f"  Gagal cek {url}: {e}")
+            if promo_num > 0:
+                new_promo = format_rp(promo_num)
+                new_normal = format_rp(normal_num) if normal_num > 0 else ""
+                new_discount = (
+                    f"{round((normal_num - promo_num) / normal_num * 100)}%"
+                    if normal_num > promo_num > 0
+                    else ""
+                )
 
-        browser.close()
+                old_promo = item.get("promo_price", "")
+                if new_promo != old_promo or new_normal != item.get("normal_price"):
+                    print(f"  Harga berubah: {old_promo} -> {new_promo}")
+                    item["previous_promo_price"] = old_promo if old_promo != "Cek Harga Promo" else ""
+                    item["promo_price"] = new_promo
+                    item["normal_price"] = new_normal
+                    item["discount"] = new_discount
+                    item["badge"] = f"Diskon {new_discount}" if new_discount else "Promo Hari Ini"
+                    updated_count += 1
+
+                item["scrape_source"] = meta.get("source", "")
+                item["updated_at"] = ts_wib
+                item["last_checked_at"] = ts_wib
+    finally:
+        if shared_browser:
+            shared_browser.close()
+        if pw_instance:
+            pw_instance.stop()
 
     with open(PRODUCTS_FILE, "w", encoding="utf-8") as f:
         json.dump(products, f, ensure_ascii=False, indent=2)
 
-    print(f"Selesai ({ts_wib}). {updated_count} produk mengalami perubahan harga.")
+    print(
+        f"Selesai ({ts_wib}). Berubah: {updated_count} | "
+        f"Via curl_cffi: {curl_ok} | Via Playwright: {pw_used}"
+    )
 
 
 if __name__ == "__main__":
