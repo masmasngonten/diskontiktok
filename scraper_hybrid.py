@@ -120,7 +120,7 @@ def fetch_layer1_curl_cffi(url: str) -> dict:
             headers={"Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7"},
         )
         content = resp.text or ""
-
+        print(f"  [DEBUG curl_cffi] status={resp.status_code} len={len(content)} final_url={resp.url}")
         title_match = re.search(
             r'<meta[^>]+property=["\']og:title["\'][^>]+content=["\']([^"\']+)["\']',
             content,
