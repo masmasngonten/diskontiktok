@@ -80,6 +80,18 @@
       </a>
     </section>
 
+    <!-- Bilah 10 Produk Populer Minggu Ini (7 Hari) -->
+    <section id="popularSection" class="mb-6 hidden">
+      <div class="flex items-center justify-between mb-3 px-1">
+        <div class="flex items-center gap-2">
+          <span class="bg-[#FE2C55] text-white text-xs font-bold px-2.5 py-1 rounded-full">🔥 Populer</span>
+          <h2 class="text-sm md:text-base font-bold text-gray-900">10 Produk Populer Minggu Ini</h2>
+        </div>
+        <span class="text-[11px] text-gray-500">Top klik 7 hari terakhir</span>
+      </div>
+      <div id="popularBar" class="flex gap-3 overflow-x-auto pb-2 snap-x"></div>
+    </section>
+
     <!-- Tab Kategori Mobile (Hanya tampil di HP) -->
     <div id="categoryTabsMobile" class="lg:hidden mb-4 flex gap-2 overflow-x-auto pb-1 text-xs font-semibold"></div>
 
@@ -129,6 +141,9 @@
     let allProducts = [];
     let activeCategory = 'Semua';
 
+    const CLICK_STORAGE_KEY = 'dt_clicks_7d';
+    const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
     function getRemainingTime(seedOffsetMinutes = 0) {
       const now = new Date();
       const end = new Date(now);
@@ -162,6 +177,101 @@
       if (!str) return 0;
       const d = String(str).replace(/[^\d]/g, '');
       return d ? parseInt(d, 10) : 0;
+    }
+
+    function renderPriceChangeNote(p) {
+      const prevStr = p.previous_promo_price || '';
+      const currStr = p.promo_price || '';
+      if (!prevStr || prevStr === currStr || prevStr === 'Cek Harga Promo' || currStr === 'Cek Harga Promo') {
+        return '';
+      }
+      const prevVal = parsePriceNum(prevStr);
+      const currVal = parsePriceNum(currStr);
+      if (prevVal >= 999999999 || currVal >= 999999999 || prevVal === currVal) {
+        return '';
+      }
+      if (currVal < prevVal) {
+        return `<div class="mt-0.5 text-[10px] font-semibold text-emerald-600 leading-tight">↓ Harga turun dari sebelumnya ${prevStr}</div>`;
+      }
+      return `<div class="mt-0.5 text-[10px] font-semibold text-amber-600 leading-tight">↑ Harga naik dari sebelumnya ${prevStr}</div>`;
+    }
+
+    function getRecentClicksMap() {
+      const now = Date.now();
+      let raw = [];
+      try {
+        raw = JSON.parse(localStorage.getItem(CLICK_STORAGE_KEY) || '[]');
+      } catch (e) {
+        raw = [];
+      }
+      const valid = raw.filter(item => item && item.id && (now - item.ts) <= SEVEN_DAYS_MS);
+      if (valid.length !== raw.length) {
+        localStorage.setItem(CLICK_STORAGE_KEY, JSON.stringify(valid));
+      }
+      const counts = {};
+      valid.forEach(item => {
+        counts[item.id] = (counts[item.id] || 0) + 1;
+      });
+      return counts;
+    }
+
+    function trackProductClick(productId) {
+      const now = Date.now();
+      let raw = [];
+      try {
+        raw = JSON.parse(localStorage.getItem(CLICK_STORAGE_KEY) || '[]');
+      } catch (e) {
+        raw = [];
+      }
+      raw.push({ id: productId, ts: now });
+      const valid = raw.filter(item => (now - item.ts) <= SEVEN_DAYS_MS);
+      localStorage.setItem(CLICK_STORAGE_KEY, JSON.stringify(valid));
+      renderPopularBar();
+    }
+
+    function renderPopularBar() {
+      const section = document.getElementById('popularSection');
+      const bar = document.getElementById('popularBar');
+      if (!section || !bar || !allProducts.length) return;
+
+      const clickMap = getRecentClicksMap();
+      const ranked = [...allProducts]
+        .map(p => ({ ...p, clicks7d: clickMap[p.id] || 0 }))
+        .sort((a, b) => {
+          if (b.clicks7d !== a.clicks7d) return b.clicks7d - a.clicks7d;
+          return parseDiscountNum(b.discount) - parseDiscountNum(a.discount);
+        })
+        .slice(0, 10);
+
+      section.classList.remove('hidden');
+      bar.innerHTML = ranked.map((p, idx) => {
+        const badgeLabel = p.clicks7d > 0 ? `${p.clicks7d} klik` : 'Trending';
+        return `
+          <div class="w-36 sm:w-40 shrink-0 snap-start bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-md overflow-hidden flex flex-col transition">
+            <div class="relative aspect-square bg-gray-100">
+              <img src="${p.image}" alt="${p.title}" loading="lazy" class="w-full h-full object-cover">
+              <span class="absolute top-1.5 left-1.5 bg-black/80 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                #${idx + 1}
+              </span>
+              <span class="absolute bottom-1.5 right-1.5 bg-[#FE2C55] text-white text-[9px] font-semibold px-1.5 py-0.5 rounded">
+                ${badgeLabel}
+              </span>
+            </div>
+            <div class="p-2 flex-1 flex flex-col justify-between">
+              <div class="text-[11px] font-medium text-gray-900 line-clamp-2 leading-snug">${p.title}</div>
+              <div class="mt-2">
+                <div class="text-xs font-extrabold text-[#FE2C55]">${p.promo_price || 'Cek Harga'}</div>
+                ${renderPriceChangeNote(p)}
+                <a href="${p.affiliate_url}" target="_blank" rel="noopener"
+                  onclick="trackProductClick('${p.id}')"
+                  class="mt-1.5 block w-full text-center bg-gray-900 hover:bg-[#FE2C55] text-white text-[10px] font-semibold py-1.5 rounded-lg transition">
+                  Cek di TikTok →
+                </a>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     async function loadSiteConfig() {
@@ -206,6 +316,7 @@
         document.getElementById('desktopCount').textContent = allProducts.length;
         document.getElementById('mobileCount').textContent = allProducts.length;
         renderCategories();
+        renderPopularBar();
         renderProducts();
         updateTimers();
       } catch (e) {
@@ -340,7 +451,9 @@
             <div class="mt-3">
               ${p.normal_price ? `<div class="text-[11px] text-gray-400 line-through">${p.normal_price}</div>` : ''}
               <div class="text-sm md:text-base font-extrabold text-[#FE2C55]">${p.promo_price || 'Cek Harga Promo'}</div>
+              ${renderPriceChangeNote(p)}
               <a href="${p.affiliate_url}" target="_blank" rel="noopener"
+                onclick="trackProductClick('${p.id}')"
                 class="mt-2.5 block w-full text-center bg-gray-900 hover:bg-[#FE2C55] text-white text-xs font-semibold py-2 rounded-xl transition">
                 Cek di TikTok →
               </a>
