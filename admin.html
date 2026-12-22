@@ -33,6 +33,9 @@
         <button onclick="switchTab('produk')" id="tab-produk" class="tab-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#FE2C55] text-white text-left">
           <span>📦</span> Produk & Tambah Link
         </button>
+        <button onclick="switchTab('banner')" id="tab-banner" class="tab-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-gray-700 hover:bg-gray-100 text-left">
+          <span>🖼️</span> Tampilan & Banner
+        </button>
         <button onclick="switchTab('refresh')" id="tab-refresh" class="tab-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-gray-700 hover:bg-gray-100 text-left">
           <span>🔄</span> Monitor Refresh Harga
         </button>
@@ -102,7 +105,66 @@
       </div>
     </section>
 
-    <!-- TAB 2: MONITOR REFRESH HARGA -->
+    <!-- TAB 2: TAMPILAN & BANNER HEADER -->
+    <section id="section-banner" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl shadow-sm p-4 md:p-5 border border-gray-100">
+        <h2 class="text-sm font-bold text-gray-900 mb-1">Pengaturan Header & Banner Toko</h2>
+        <p class="text-[11px] text-gray-500 mb-4">
+          Ubah nama toko, gambar banner utama, judul, dan subjudul yang tampil di halaman depan <code>index.html</code>.
+        </p>
+
+        <!-- Live Preview -->
+        <div class="mb-5">
+          <div class="text-[11px] font-semibold text-gray-500 mb-1.5">Pratinjau Banner:</div>
+          <div class="relative rounded-2xl overflow-hidden h-44 bg-gray-200 shadow-sm">
+            <img id="previewBannerImg" src="" alt="Preview" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-r from-black/75 via-black/40 to-transparent flex items-center">
+              <div class="p-6 max-w-lg text-white">
+                <span class="inline-block bg-[#FE2C55] text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase mb-1.5">Promo Pilihan</span>
+                <div id="previewBannerTitle" class="text-lg md:text-2xl font-extrabold leading-tight"></div>
+                <div id="previewBannerSubtitle" class="text-xs text-gray-100 mt-1 line-clamp-2"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div>
+            <label class="block text-gray-600 mb-1 font-medium">Nama Toko</label>
+            <input id="cfgStoreName" type="text" class="w-full px-3 py-2 border rounded-lg">
+          </div>
+          <div>
+            <label class="block text-gray-600 mb-1 font-medium">Tagline Toko</label>
+            <input id="cfgStoreTagline" type="text" class="w-full px-3 py-2 border rounded-lg">
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-gray-600 mb-1 font-medium">URL Gambar Banner Header (Rekomendasi lebar 1400×400 px)</label>
+            <input id="cfgBannerImg" type="text" oninput="updateBannerPreview()" placeholder="https://..." class="w-full px-3 py-2 border rounded-lg">
+          </div>
+          <div>
+            <label class="block text-gray-600 mb-1 font-medium">Judul Banner</label>
+            <input id="cfgBannerTitle" type="text" oninput="updateBannerPreview()" class="w-full px-3 py-2 border rounded-lg">
+          </div>
+          <div>
+            <label class="block text-gray-600 mb-1 font-medium">Link Saat Banner Diklik (Opsional)</label>
+            <input id="cfgBannerLink" type="text" placeholder="Kosongkan jika tidak perlu" class="w-full px-3 py-2 border rounded-lg">
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-gray-600 mb-1 font-medium">Subjudul Banner</label>
+            <textarea id="cfgBannerSubtitle" rows="2" oninput="updateBannerPreview()" class="w-full px-3 py-2 border rounded-lg"></textarea>
+          </div>
+        </div>
+
+        <div class="mt-4 flex justify-end">
+          <button onclick="saveSiteConfig()" id="btnSaveBanner"
+            class="px-5 py-2.5 bg-[#FE2C55] hover:bg-[#e0244a] text-white text-xs font-semibold rounded-xl transition">
+            Simpan Tampilan & Banner
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MONITOR REFRESH HARGA -->
     <section id="section-refresh" class="hidden space-y-4">
       <div class="bg-white rounded-2xl shadow-sm p-4 border border-gray-100 flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -128,7 +190,7 @@
       </div>
     </section>
 
-    <!-- TAB 3: JADWAL & SETTING -->
+    <!-- TAB 4: JADWAL & SETTING -->
     <section id="section-jadwal" class="hidden space-y-4">
       <div class="bg-white rounded-2xl shadow-sm p-4 border border-gray-100">
         <h2 class="text-sm font-bold text-gray-900 mb-1">Koneksi Repository GitHub</h2>
@@ -266,7 +328,7 @@
     }
 
     function switchTab(name) {
-      ['produk', 'refresh', 'jadwal'].forEach(t => {
+      ['produk', 'banner', 'refresh', 'jadwal'].forEach(t => {
         document.getElementById(`section-${t}`).classList.toggle('hidden', t !== name);
         const btn = document.getElementById(`tab-${t}`);
         if (t === name) {
@@ -279,6 +341,7 @@
         document.getElementById('sidebar').classList.add('-translate-x-full');
         document.getElementById('sidebarOverlay').classList.add('hidden');
       }
+      if (name === 'banner') loadSiteConfigForm();
       if (name === 'refresh') loadWorkflowRuns();
       if (name === 'jadwal') loadCurrentCron();
     }
@@ -317,6 +380,94 @@
       return new TextDecoder().decode(bytes);
     }
 
+    // --- BANNER & TAMPILAN ---
+    function updateBannerPreview() {
+      document.getElementById('previewBannerImg').src = document.getElementById('cfgBannerImg').value.trim();
+      document.getElementById('previewBannerTitle').textContent = document.getElementById('cfgBannerTitle').value;
+      document.getElementById('previewBannerSubtitle').textContent = document.getElementById('cfgBannerSubtitle').value;
+    }
+
+    async function loadSiteConfigForm() {
+      const fallback = {
+        store_name: 'DiskonTikTok',
+        store_tagline: 'Katalog Promo Pilihan Harian',
+        banner_image: 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=1400&q=80',
+        banner_title: 'Flash Sale & Promo TikTok Hari Ini',
+        banner_subtitle: 'Pilih produk favoritmu dan kunci harga promo langsung di aplikasi TikTok sebelum waktu habis.',
+        banner_link: ''
+      };
+      try {
+        const res = await fetch('site_config.json?t=' + Date.now());
+        const cfg = res.ok ? await res.json() : fallback;
+        document.getElementById('cfgStoreName').value = cfg.store_name || fallback.store_name;
+        document.getElementById('cfgStoreTagline').value = cfg.store_tagline || fallback.store_tagline;
+        document.getElementById('cfgBannerImg').value = cfg.banner_image || fallback.banner_image;
+        document.getElementById('cfgBannerTitle').value = cfg.banner_title ?? fallback.banner_title;
+        document.getElementById('cfgBannerSubtitle').value = cfg.banner_subtitle ?? fallback.banner_subtitle;
+        document.getElementById('cfgBannerLink').value = cfg.banner_link || '';
+      } catch (e) {
+        document.getElementById('cfgStoreName').value = fallback.store_name;
+        document.getElementById('cfgStoreTagline').value = fallback.store_tagline;
+        document.getElementById('cfgBannerImg').value = fallback.banner_image;
+        document.getElementById('cfgBannerTitle').value = fallback.banner_title;
+        document.getElementById('cfgBannerSubtitle').value = fallback.banner_subtitle;
+      }
+      updateBannerPreview();
+    }
+
+    async function saveSiteConfig() {
+      if (!STATE.token) {
+        switchTab('jadwal');
+        return showToast('Masukkan GitHub Token dulu di menu Jadwal & Setting.', 'error');
+      }
+      const btn = document.getElementById('btnSaveBanner');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      const newCfg = {
+        store_name: document.getElementById('cfgStoreName').value.trim(),
+        store_tagline: document.getElementById('cfgStoreTagline').value.trim(),
+        banner_image: document.getElementById('cfgBannerImg').value.trim(),
+        banner_title: document.getElementById('cfgBannerTitle').value.trim(),
+        banner_subtitle: document.getElementById('cfgBannerSubtitle').value.trim(),
+        banner_link: document.getElementById('cfgBannerLink').value.trim()
+      };
+
+      try {
+        const path = 'site_config.json';
+        let sha = undefined;
+        const getRes = await fetch(
+          `https://api.github.com/repos/${STATE.owner}/${STATE.repo}/contents/${path}?ref=${STATE.branch}&t=${Date.now()}`,
+          { headers: ghHeaders() }
+        );
+        if (getRes.ok) {
+          const data = await getRes.json();
+          sha = data.sha;
+        }
+
+        const payload = {
+          message: 'Update tampilan & banner via Panel Admin',
+          content: encodeBase64Utf8(JSON.stringify(newCfg, null, 2)),
+          branch: STATE.branch
+        };
+        if (sha) payload.sha = sha;
+
+        const putRes = await fetch(`https://api.github.com/repos/${STATE.owner}/${STATE.repo}/contents/${path}`, {
+          method: 'PUT',
+          headers: ghHeaders(),
+          body: JSON.stringify(payload)
+        });
+        if (!putRes.ok) throw new Error(`HTTP ${putRes.status}`);
+        showToast('Banner & tampilan berhasil disimpan! Halaman depan akan ter-update ~30 detik.');
+      } catch (e) {
+        showToast('Gagal menyimpan tampilan: ' + e.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Tampilan & Banner';
+      }
+    }
+
+    // --- PRODUK ---
     function renderProductTable() {
       document.getElementById('prodCount').textContent = STATE.products.length;
       const tbody = document.getElementById('productTableBody');
