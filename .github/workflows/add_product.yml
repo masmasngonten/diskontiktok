@@ -20,9 +20,9 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install Playwright
+      - name: Install dependencies (Hybrid Scraper)
         run: |
-          pip install playwright
+          pip install curl_cffi playwright
           playwright install chromium
 
       - name: Jalankan skrip update produk
