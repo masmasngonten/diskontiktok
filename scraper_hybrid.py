@@ -46,9 +46,19 @@ def extract_prices_from_text(page_text: str) -> tuple[int, int]:
 
 
 def extract_prices_from_html(content: str) -> tuple[int, int]:
-    """Coba ambil harga dari JSON-LD, meta tag, atau JSON tersembunyi di HTML."""
+    """Coba ambil harga dari JSON-LD, meta tag, JSON internal TikTok/Tokopedia, atau teks Rp."""
     promo = 0
     normal = 0
+
+    def to_int(val) -> int:
+        if val is None:
+            return 0
+        digits = re.sub(r"[^\d]", "", str(val))
+        if digits.isdigit():
+            n = int(digits)
+            if 1000 <= n <= 50_000_000:
+                return n
+        return 0
 
     # 1. Cek JSON-LD (application/ld+json)
     for match in re.finditer(
@@ -64,12 +74,8 @@ def extract_prices_from_html(content: str) -> tuple[int, int]:
                     continue
                 offers = obj.get("offers")
                 if isinstance(offers, dict):
-                    price_val = offers.get("price") or offers.get("lowPrice")
-                    high_val = offers.get("highPrice")
-                    if price_val:
-                        promo = int(float(str(price_val).replace(",", "")))
-                    if high_val:
-                        normal = int(float(str(high_val).replace(",", "")))
+                    promo = promo or to_int(offers.get("price") or offers.get("lowPrice"))
+                    normal = normal or to_int(offers.get("highPrice"))
         except Exception:
             continue
 
@@ -81,26 +87,55 @@ def extract_prices_from_html(content: str) -> tuple[int, int]:
             re.I,
         )
         if m:
-            try:
-                promo = int(float(m.group(1).replace(",", "")))
-            except Exception:
-                pass
+            promo = to_int(m.group(1))
 
-    # 3. Cek key JSON internal di HTML
+    # 3. Cek key JSON internal TikTok / Tokopedia Shop (sale_price, real_price, price_val, dll.)
+    promo_keys = [
+        r'"real_price"\s*:\s*"?([^",}]+)"?',
+        r'"sale_price_format"\s*:\s*"?([^",}]+)"?',
+        r'"sale_price"\s*:\s*"?([^",}]+)"?',
+        r'"promo_price"\s*:\s*"?([^",}]+)"?',
+        r'"min_sku_price"\s*:\s*"?([^",}]+)"?',
+        r'"min_price"\s*:\s*"?([^",}]+)"?',
+        r'"price_val"\s*:\s*"?([^",}]+)"?',
+        r'"price_str"\s*:\s*"?([^",}]+)"?',
+        r'"price"\s*:\s*"?(?:Rp\.?\s*)?(\d[\d\.,]{3,12})"?',
+    ]
+    normal_keys = [
+        r'"original_price_format"\s*:\s*"?([^",}]+)"?',
+        r'"original_price"\s*:\s*"?([^",}]+)"?',
+        r'"market_price_format"\s*:\s*"?([^",}]+)"?',
+        r'"market_price"\s*:\s*"?([^",}]+)"?',
+        r'"line_price"\s*:\s*"?([^",}]+)"?',
+        r'"max_sku_price"\s*:\s*"?([^",}]+)"?',
+        r'"max_price"\s*:\s*"?([^",}]+)"?',
+    ]
+
     if not promo:
-        m = re.search(
-            r'"(?:sale_price|promo_price|min_price|price)"\s*:\s*"?(?:Rp\.?\s*)?(\d{4,8})"?',
-            content,
-        )
-        if m:
-            promo = int(m.group(1))
+        for pat in promo_keys:
+            m = re.search(pat, content, re.I)
+            if m:
+                val = to_int(m.group(1))
+                if val:
+                    promo = val
+                    break
+
     if not normal:
-        m = re.search(
-            r'"(?:original_price|market_price|max_price|line_price)"\s*:\s*"?(?:Rp\.?\s*)?(\d{4,8})"?',
-            content,
-        )
-        if m:
-            normal = int(m.group(1))
+        for pat in normal_keys:
+            m = re.search(pat, content, re.I)
+            if m:
+                val = to_int(m.group(1))
+                if val and val > promo:
+                    normal = val
+                    break
+
+    # 4. Fallback terakhir di Layer 1: cari teks "RpXX.XXX" langsung di HTML
+    if not promo:
+        n_txt, p_txt = extract_prices_from_text(content)
+        if p_txt:
+            promo = p_txt
+            if not normal and n_txt > promo:
+                normal = n_txt
 
     if normal <= promo:
         normal = 0
