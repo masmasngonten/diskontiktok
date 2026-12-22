@@ -3,49 +3,140 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Katalog Promo TikTok Harian</title>
+  <title>Promo TikTok Hari Ini - Katalog Diskon Harian</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-gray-50 text-gray-800">
-  <div class="max-w-md mx-auto min-h-screen bg-white shadow-sm pb-10">
-    <!-- Banner Timer Global -->
-    <div class="bg-rose-600 text-white px-4 py-2 flex items-center justify-between text-xs font-semibold">
-      <span class="flex items-center gap-1.5">⏳ Promo Hari Ini Berakhir Dalam</span>
-      <span id="globalTimer" class="bg-white text-rose-600 px-2 py-0.5 rounded font-mono font-bold tracking-wider">00:00:00</span>
+<body class="bg-gray-100 text-gray-800 min-h-screen flex flex-col">
+  <!-- Top Promo Bar -->
+  <div class="bg-[#FE2C55] text-white">
+    <div class="max-w-7xl mx-auto px-4 py-1.5 flex items-center justify-between text-xs font-semibold">
+      <span class="truncate">⏳ Promo Hari Ini Berakhir Dalam</span>
+      <span id="globalTimer" class="bg-white text-[#FE2C55] px-2.5 py-0.5 rounded font-mono font-bold tracking-wider shrink-0">00:00:00</span>
     </div>
-
-    <!-- Header -->
-    <header class="sticky top-0 z-10 bg-white border-b px-4 py-3">
-      <h1 class="text-lg font-bold text-gray-900">🔥 Promo TikTok Hari Ini</h1>
-      <p class="text-xs text-gray-500">Klik produk untuk mengunci harga promo di aplikasi TikTok sebelum waktu habis.</p>
-      <input id="searchInput" type="text" placeholder="Cari produk promo..."
-        class="mt-3 w-full px-3 py-2 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500">
-      <div id="categoryTabs" class="mt-3 flex gap-2 overflow-x-auto pb-1 text-xs font-medium"></div>
-    </header>
-
-    <!-- Daftar Produk -->
-    <main class="p-3">
-      <div id="productGrid" class="grid grid-cols-2 gap-3"></div>
-      <p id="emptyState" class="hidden text-center text-sm text-gray-400 py-10">Produk tidak ditemukan.</p>
-    </main>
   </div>
+
+  <!-- Navbar Utama -->
+  <header class="bg-white border-b sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center gap-3">
+      <!-- Brand / Logo -->
+      <div class="flex items-center justify-between">
+        <a href="index.html" class="flex items-center gap-2 shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-[#FE2C55] text-white flex items-center justify-center text-lg font-bold shadow-sm">
+            🔥
+          </div>
+          <div>
+            <div id="storeName" class="text-base md:text-lg font-extrabold text-gray-900 leading-tight">DiskonTikTok</div>
+            <div id="storeTagline" class="text-[10px] text-gray-500">Katalog Promo Pilihan Harian</div>
+          </div>
+        </a>
+        <div class="md:hidden text-[11px] font-semibold text-[#FE2C55] bg-rose-50 px-2.5 py-1 rounded-full">
+          <span id="mobileCount">0</span> Promo
+        </div>
+      </div>
+
+      <!-- Kolom Pencarian Besar -->
+      <div class="flex-1 md:mx-6">
+        <div class="relative">
+          <input id="searchInput" type="text" placeholder="Cari produk promo, hijab, skincare, termos..."
+            class="w-full pl-10 pr-4 py-2.5 text-sm bg-gray-100 border border-transparent rounded-xl focus:bg-white focus:border-[#FE2C55] focus:outline-none focus:ring-2 focus:ring-[#FE2C55]/20 transition">
+          <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Info Singkat Kanan (Desktop) -->
+      <div class="hidden md:flex items-center gap-4 text-xs text-gray-600 shrink-0">
+        <div class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span><strong id="desktopCount">0</strong> Produk Aktif</span>
+        </div>
+        <span class="text-gray-300">|</span>
+        <span class="text-[#FE2C55] font-semibold">Checkout Resmi di TikTok</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <div class="max-w-7xl w-full mx-auto px-3 md:px-4 py-4 flex-1">
+    <!-- Hero Banner Header (Bisa Diganti dari Dashboard) -->
+    <section id="heroBannerSection" class="mb-5">
+      <a id="heroBannerLink" href="#" class="block relative rounded-2xl overflow-hidden shadow-sm group h-44 sm:h-56 md:h-72 bg-gray-200">
+        <img id="heroBannerImg" src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=1400&q=80"
+          alt="Banner Promo" class="w-full h-full object-cover group-hover:scale-[1.01] transition duration-500">
+        <div class="absolute inset-0 bg-gradient-to-r from-black/75 via-black/40 to-transparent flex items-center">
+          <div class="p-5 sm:p-8 md:p-10 max-w-xl text-white">
+            <span class="inline-block bg-[#FE2C55] text-white text-[10px] md:text-xs font-bold px-2.5 py-1 rounded-full uppercase tracking-wide mb-2">
+              Promo Pilihan
+            </span>
+            <h1 id="heroBannerTitle" class="text-xl sm:text-2xl md:text-4xl font-extrabold leading-tight drop-shadow">
+              Flash Sale & Promo TikTok Hari Ini
+            </h1>
+            <p id="heroBannerSubtitle" class="text-xs sm:text-sm text-gray-100 mt-2 line-clamp-2 md:line-clamp-none">
+              Pilih produk favoritmu dan kunci harga promo langsung di aplikasi TikTok sebelum waktu habis.
+            </p>
+          </div>
+        </div>
+      </a>
+    </section>
+
+    <!-- Tab Kategori Mobile (Hanya tampil di HP) -->
+    <div id="categoryTabsMobile" class="lg:hidden mb-4 flex gap-2 overflow-x-auto pb-1 text-xs font-semibold"></div>
+
+    <!-- Layout Desktop: Sidebar Kiri + Grid Produk Kanan -->
+    <div class="flex flex-col lg:flex-row gap-5 items-start">
+      <!-- Sidebar Kategori (Desktop) -->
+      <aside class="hidden lg:block w-64 shrink-0 bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sticky top-24">
+        <h2 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3 px-2">Kategori Produk</h2>
+        <div id="categorySidebar" class="space-y-1 text-sm"></div>
+
+        <div class="mt-5 pt-4 border-t border-gray-100">
+          <div class="bg-rose-50 rounded-xl p-3 text-[11px] text-gray-700 space-y-1">
+            <div class="font-bold text-[#FE2C55]">Tips Belanja Hemat</div>
+            <p class="leading-relaxed">Klik tombol <strong>Cek di TikTok</strong> agar harga promo & voucher langsung terbuka di aplikasi resmi TikTok.</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Grid Produk (Kanan) -->
+      <main class="flex-1 w-full min-w-0">
+        <div class="flex items-center justify-between mb-3 px-1">
+          <h2 id="activeCategoryTitle" class="text-sm md:text-base font-bold text-gray-900">Semua Produk Promo</h2>
+          <select id="sortSelect" class="text-xs bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#FE2C55]">
+            <option value="newest">Terbaru</option>
+            <option value="discount">Diskon Terbesar</option>
+            <option value="cheapest">Harga Termurah</option>
+          </select>
+        </div>
+
+        <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-4"></div>
+        <p id="emptyState" class="hidden text-center text-sm text-gray-400 bg-white rounded-2xl py-16 border border-gray-100">
+          Produk tidak ditemukan untuk pencarian/kategori ini.
+        </p>
+      </main>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t mt-10">
+    <div class="max-w-7xl mx-auto px-4 py-6 text-center text-xs text-gray-500">
+      <div class="font-semibold text-gray-700" id="footerStoreName">DiskonTikTok</div>
+      <p class="mt-1">Harga & stok dapat berubah sewaktu-waktu mengikuti promo resmi di TikTok Shop.</p>
+    </div>
+  </footer>
 
   <script>
     let allProducts = [];
     let activeCategory = 'Semua';
 
-    // Hitung sisa waktu sampai akhir hari (23:59:59)
     function getRemainingTime(seedOffsetMinutes = 0) {
       const now = new Date();
       const end = new Date(now);
       end.setHours(23, 59, 59, 999);
-
       let diff = Math.floor((end - now) / 1000) - (seedOffsetMinutes * 60);
       if (diff <= 0) {
-        // Jika minus karena offset, buat siklus sisa 1-3 jam agar tetap relevan
         diff = ((seedOffsetMinutes * 37) % 7200) + 1800;
       }
-
       const h = String(Math.floor(diff / 3600)).padStart(2, '0');
       const m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
       const s = String(diff % 60).padStart(2, '0');
@@ -54,49 +145,151 @@
 
     function updateTimers() {
       const globalEl = document.getElementById('globalTimer');
-      if (globalEl) {
-        globalEl.textContent = getRemainingTime(0);
-      }
-
+      if (globalEl) globalEl.textContent = getRemainingTime(0);
       document.querySelectorAll('.card-timer').forEach(el => {
         const offset = parseInt(el.dataset.offset || '0', 10);
         el.textContent = getRemainingTime(offset);
       });
     }
 
+    function parsePriceNum(str) {
+      if (!str) return 999999999;
+      const d = String(str).replace(/[^\d]/g, '');
+      return d ? parseInt(d, 10) : 999999999;
+    }
+
+    function parseDiscountNum(str) {
+      if (!str) return 0;
+      const d = String(str).replace(/[^\d]/g, '');
+      return d ? parseInt(d, 10) : 0;
+    }
+
+    async function loadSiteConfig() {
+      try {
+        const res = await fetch('site_config.json?t=' + Date.now());
+        if (!res.ok) return;
+        const cfg = await res.json();
+
+        if (cfg.store_name) {
+          document.getElementById('storeName').textContent = cfg.store_name;
+          document.getElementById('footerStoreName').textContent = cfg.store_name;
+          document.title = `${cfg.store_name} - ${cfg.store_tagline || 'Promo Hari Ini'}`;
+        }
+        if (cfg.store_tagline) {
+          document.getElementById('storeTagline').textContent = cfg.store_tagline;
+        }
+        if (cfg.banner_image) {
+          document.getElementById('heroBannerImg').src = cfg.banner_image;
+        }
+        if (cfg.banner_title !== undefined) {
+          document.getElementById('heroBannerTitle').textContent = cfg.banner_title;
+        }
+        if (cfg.banner_subtitle !== undefined) {
+          document.getElementById('heroBannerSubtitle').textContent = cfg.banner_subtitle;
+        }
+        const linkEl = document.getElementById('heroBannerLink');
+        if (cfg.banner_link) {
+          linkEl.href = cfg.banner_link;
+          linkEl.target = '_blank';
+          linkEl.rel = 'noopener';
+        } else {
+          linkEl.removeAttribute('href');
+          linkEl.classList.remove('cursor-pointer');
+        }
+      } catch (e) {}
+    }
+
     async function loadProducts() {
-      const res = await fetch('products.json?t=' + Date.now());
-      allProducts = await res.json();
-      renderCategories();
-      renderProducts();
-      updateTimers();
+      try {
+        const res = await fetch('products.json?t=' + Date.now());
+        allProducts = await res.json();
+        document.getElementById('desktopCount').textContent = allProducts.length;
+        document.getElementById('mobileCount').textContent = allProducts.length;
+        renderCategories();
+        renderProducts();
+        updateTimers();
+      } catch (e) {
+        document.getElementById('emptyState').classList.remove('hidden');
+      }
     }
 
     function renderCategories() {
-      const categories = ['Semua', ...new Set(allProducts.map(p => p.category))];
-      const container = document.getElementById('categoryTabs');
-      container.innerHTML = categories.map(cat => `
-        <button onclick="setCategory('${cat}')"
-          class="px-3 py-1.5 rounded-full whitespace-nowrap ${activeCategory === cat ? 'bg-rose-600 text-white' : 'bg-gray-100 text-gray-700'}">
-          ${cat}
-        </button>
-      `).join('');
+      const counts = { Semua: allProducts.length };
+      allProducts.forEach(p => {
+        const c = p.category || 'Lainnya';
+        counts[c] = (counts[c] || 0) + 1;
+      });
+      const categories = Object.keys(counts);
+
+      // Sidebar Desktop
+      const sidebar = document.getElementById('categorySidebar');
+      sidebar.innerHTML = categories.map(cat => {
+        const active = activeCategory === cat;
+        return `
+          <button onclick="setCategory('${cat.replace(/'/g, "\\'")}')"
+            class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-left transition ${
+              active ? 'bg-[#FE2C55] text-white font-semibold shadow-sm' : 'text-gray-700 hover:bg-gray-100'
+            }">
+            <span class="truncate pr-2">${cat}</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full ${
+              active ? 'bg-white/25 text-white' : 'bg-gray-100 text-gray-500'
+            }">${counts[cat]}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Tab Horizontal Mobile
+      const mobileTabs = document.getElementById('categoryTabsMobile');
+      mobileTabs.innerHTML = categories.map(cat => {
+        const active = activeCategory === cat;
+        return `
+          <button onclick="setCategory('${cat.replace(/'/g, "\\'")}')"
+            class="px-3.5 py-1.5 rounded-full whitespace-nowrap transition ${
+              active ? 'bg-[#FE2C55] text-white shadow-sm' : 'bg-white text-gray-700 border border-gray-200'
+            }">
+            ${cat} (${counts[cat]})
+          </button>
+        `;
+      }).join('');
     }
 
     function setCategory(cat) {
       activeCategory = cat;
+      document.getElementById('activeCategoryTitle').textContent =
+        cat === 'Semua' ? 'Semua Produk Promo' : `Kategori: ${cat}`;
       renderCategories();
       renderProducts();
       updateTimers();
     }
 
+    function renderBadge(badgeText) {
+      if (!badgeText) return '';
+      const b = badgeText.toLowerCase();
+      if (b.includes('mall')) {
+        return `<span class="inline-block bg-black text-white text-[9px] font-bold px-1.5 py-0.5 rounded mr-1 align-middle">Mall</span>`;
+      }
+      if (b.includes('diskon') || b.includes('flash') || b.includes('sale')) {
+        return `<span class="inline-block bg-rose-50 text-[#FE2C55] text-[10px] font-bold px-1.5 py-0.5 rounded">${badgeText}</span>`;
+      }
+      return `<span class="inline-block bg-gray-100 text-gray-600 text-[10px] font-semibold px-1.5 py-0.5 rounded">${badgeText}</span>`;
+    }
+
     function renderProducts() {
       const keyword = document.getElementById('searchInput').value.toLowerCase();
-      const filtered = allProducts.filter(p => {
-        const matchCat = activeCategory === 'Semua' || p.category === activeCategory;
-        const matchText = p.title.toLowerCase().includes(keyword);
+      const sortBy = document.getElementById('sortSelect').value;
+
+      let filtered = allProducts.filter(p => {
+        const cat = p.category || 'Lainnya';
+        const matchCat = activeCategory === 'Semua' || cat === activeCategory;
+        const matchText = (p.title || '').toLowerCase().includes(keyword) || cat.toLowerCase().includes(keyword);
         return matchCat && matchText;
       });
+
+      if (sortBy === 'discount') {
+        filtered.sort((a, b) => parseDiscountNum(b.discount) - parseDiscountNum(a.discount));
+      } else if (sortBy === 'cheapest') {
+        filtered.sort((a, b) => parsePriceNum(a.promo_price) - parsePriceNum(b.promo_price));
+      }
 
       const grid = document.getElementById('productGrid');
       const empty = document.getElementById('emptyState');
@@ -109,28 +302,46 @@
 
       empty.classList.add('hidden');
       grid.innerHTML = filtered.map((p, idx) => {
-        // Offset berbeda tiap kartu agar timer terlihat dinamis & tidak seragam kaku
         const offset = (idx * 23) % 180;
+        const rating = p.rating || '';
+        const sold = p.sold || '';
+        const hasStats = rating || sold;
+
         return `
-        <div class="border rounded-xl overflow-hidden flex flex-col bg-white shadow-sm">
-          <div class="relative">
-            <img src="${p.image}" alt="${p.title}" class="w-full h-36 object-cover bg-gray-100">
-            ${p.discount ? `<span class="absolute top-2 left-2 bg-rose-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">-${p.discount}</span>` : ''}
-            <span class="absolute bottom-2 left-2 right-2 bg-black/70 text-white text-[10px] px-2 py-0.5 rounded flex items-center justify-between font-mono">
+        <div class="bg-white rounded-2xl overflow-hidden flex flex-col shadow-sm hover:shadow-md border border-gray-100 transition group">
+          <!-- Foto Produk -->
+          <div class="relative aspect-square bg-gray-100 overflow-hidden">
+            <img src="${p.image}" alt="${p.title}" loading="lazy"
+              class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+            ${p.discount ? `<span class="absolute top-2 left-2 bg-[#FE2C55] text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow">-${p.discount}</span>` : ''}
+            <span class="absolute bottom-2 left-2 right-2 bg-black/70 backdrop-blur-sm text-white text-[10px] px-2 py-0.5 rounded-md flex items-center justify-between font-mono">
               <span>⚡ Sisa</span>
               <span class="card-timer text-yellow-300 font-bold" data-offset="${offset}">--:--:--</span>
             </span>
           </div>
-          <div class="p-2.5 flex-1 flex flex-col justify-between">
+
+          <!-- Info Produk -->
+          <div class="p-3 flex-1 flex flex-col justify-between">
             <div>
-              <span class="text-[10px] text-rose-600 font-semibold">${p.badge || p.category}</span>
-              <h2 class="text-xs font-medium text-gray-900 line-clamp-2 mt-0.5">${p.title}</h2>
+              <div class="mb-1.5">${renderBadge(p.badge || p.category)}</div>
+              <h3 class="text-xs md:text-sm font-medium text-gray-900 leading-snug line-clamp-2">
+                ${p.title}
+              </h3>
+
+              ${hasStats ? `
+                <div class="mt-1.5 flex items-center gap-1.5 text-[11px] text-gray-500">
+                  ${rating ? `<span class="text-amber-500 font-semibold">★ ${rating}</span>` : ''}
+                  ${rating && sold ? `<span class="text-gray-300">|</span>` : ''}
+                  ${sold ? `<span>${sold} terjual</span>` : ''}
+                </div>
+              ` : ''}
             </div>
-            <div class="mt-2">
-              ${p.normal_price ? `<div class="text-[10px] text-gray-400 line-through">${p.normal_price}</div>` : ''}
-              <div class="text-sm font-bold text-rose-600">${p.promo_price || 'Cek di TikTok'}</div>
+
+            <div class="mt-3">
+              ${p.normal_price ? `<div class="text-[11px] text-gray-400 line-through">${p.normal_price}</div>` : ''}
+              <div class="text-sm md:text-base font-extrabold text-[#FE2C55]">${p.promo_price || 'Cek Harga Promo'}</div>
               <a href="${p.affiliate_url}" target="_blank" rel="noopener"
-                class="mt-2 block w-full text-center bg-black text-white text-xs font-medium py-1.5 rounded-lg hover:bg-gray-800">
+                class="mt-2.5 block w-full text-center bg-gray-900 hover:bg-[#FE2C55] text-white text-xs font-semibold py-2 rounded-xl transition">
                 Cek di TikTok →
               </a>
             </div>
@@ -144,9 +355,13 @@
       renderProducts();
       updateTimers();
     });
+    document.getElementById('sortSelect').addEventListener('change', () => {
+      renderProducts();
+      updateTimers();
+    });
 
-    // Jalankan timer setiap 1 detik
     setInterval(updateTimers, 1000);
+    loadSiteConfig();
     loadProducts();
   </script>
 </body>
