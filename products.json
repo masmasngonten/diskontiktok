@@ -12,8 +12,8 @@
     "badge": "Diskon 76%",
     "scrape_source": "curl_cffi",
     "inserted_at": "22/12/2026 16:20 WIB",
-    "updated_at": "26/12/2026 07:47 WIB",
-    "last_checked_at": "26/12/2026 07:47 WIB"
+    "updated_at": "26/12/2026 19:39 WIB",
+    "last_checked_at": "26/12/2026 19:39 WIB"
   },
   {
     "id": "prod-5-6-1797931278",
@@ -28,8 +28,8 @@
     "badge": "Diskon 86%",
     "scrape_source": "curl_cffi",
     "inserted_at": "22/12/2026 16:20 WIB",
-    "updated_at": "26/12/2026 07:47 WIB",
-    "last_checked_at": "26/12/2026 07:47 WIB"
+    "updated_at": "26/12/2026 19:39 WIB",
+    "last_checked_at": "26/12/2026 19:39 WIB"
   },
   {
     "id": "prod-5-5-1797931272",
@@ -44,8 +44,8 @@
     "badge": "Diskon 82%",
     "scrape_source": "curl_cffi",
     "inserted_at": "22/12/2026 16:20 WIB",
-    "updated_at": "26/12/2026 07:47 WIB",
-    "last_checked_at": "26/12/2026 07:47 WIB"
+    "updated_at": "26/12/2026 19:39 WIB",
+    "last_checked_at": "26/12/2026 19:39 WIB"
   },
   {
     "id": "prod-5-4-1797931266",
@@ -60,8 +60,8 @@
     "badge": "Diskon 53%",
     "scrape_source": "curl_cffi",
     "inserted_at": "22/12/2026 16:20 WIB",
-    "updated_at": "26/12/2026 07:47 WIB",
-    "last_checked_at": "26/12/2026 07:47 WIB"
+    "updated_at": "26/12/2026 19:39 WIB",
+    "last_checked_at": "26/12/2026 19:39 WIB"
   },
   {
     "id": "prod-5-3-1797931260",
@@ -76,8 +76,8 @@
     "badge": "Diskon 43%",
     "scrape_source": "curl_cffi",
     "inserted_at": "22/12/2026 16:20 WIB",
-    "updated_at": "26/12/2026 07:47 WIB",
-    "last_checked_at": "26/12/2026 07:47 WIB"
+    "updated_at": "26/12/2026 19:39 WIB",
+    "last_checked_at": "26/12/2026 19:39 WIB"
   },
   {
     "id": "prod-5-2-1797931254",
@@ -92,8 +92,8 @@
     "badge": "Diskon 96%",
     "scrape_source": "curl_cffi",
     "inserted_at": "22/12/2026 16:20 WIB",
-    "updated_at": "26/12/2026 07:47 WIB",
-    "last_checked_at": "26/12/2026 07:47 WIB"
+    "updated_at": "26/12/2026 19:39 WIB",
+    "last_checked_at": "26/12/2026 19:39 WIB"
   },
   {
     "id": "prod-5-1-1797931248",
@@ -108,23 +108,23 @@
     "badge": "Diskon 57%",
     "scrape_source": "curl_cffi",
     "inserted_at": "22/12/2026 16:20 WIB",
-    "updated_at": "26/12/2026 07:47 WIB",
-    "last_checked_at": "26/12/2026 07:47 WIB"
+    "updated_at": "26/12/2026 19:39 WIB",
+    "last_checked_at": "26/12/2026 19:39 WIB"
   },
   {
     "id": "prod-4-1-1797834339",
     "title": "CUCULEMON Termos Air Panas 900ML Tumbler botol minum Tahan Panas Dingin Vacuum Insulated Mug 24 Jam Stainless Steel",
     "category": "Perlengkapan Rumah",
     "normal_price": "Rp220.000",
-    "promo_price": "Rp105.000",
-    "discount": "52%",
+    "promo_price": "Rp109.000",
+    "discount": "50%",
     "image": "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/ee809c2ae8264cfaac87b47b513b14b1~tplv-aphluv4xwc-resize-jpeg:800:800.jpeg?dr=15584&t=555f072d&ps=933b5bde&shp=2408c917&shcp=32ce9e9e&idc=my2&from=604555543",
     "affiliate_url": "https://vt.tokopedia.com/t/ZS9aVAwxAd8Gp-oW97j/",
-    "badge": "Diskon 52%",
-    "updated_at": "26/12/2026 07:47 WIB",
+    "badge": "Diskon 50%",
+    "updated_at": "26/12/2026 19:39 WIB",
     "inserted_at": "21/12/2026 06:43",
-    "last_checked_at": "26/12/2026 07:47 WIB",
-    "previous_promo_price": "Rp84.000",
+    "last_checked_at": "26/12/2026 19:39 WIB",
+    "previous_promo_price": "Rp105.000",
     "scrape_source": "curl_cffi"
   },
   {
@@ -138,9 +138,9 @@
     "image": "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/25ebcb796e5c4e948a1b775a53bc62b9~tplv-aphluv4xwc-resize-jpeg:800:800.jpeg?dr=15584&t=555f072d&ps=933b5bde&shp=2408c917&shcp=32ce9e9e&idc=my2&from=604555543",
     "affiliate_url": "https://vt.tokopedia.com/t/ZS9aVMKdtarBr-uIxZE/",
     "badge": "Diskon 48%",
-    "updated_at": "26/12/2026 07:47 WIB",
+    "updated_at": "26/12/2026 19:39 WIB",
     "inserted_at": "21/12/2026 06:43",
-    "last_checked_at": "26/12/2026 07:47 WIB",
+    "last_checked_at": "26/12/2026 19:39 WIB",
     "scrape_source": "curl_cffi",
     "previous_promo_price": "Rp56.000"
   },
@@ -155,9 +155,9 @@
     "image": "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/fb04c000b3434c85a7ff211de577f089~tplv-aphluv4xwc-resize-jpeg:800:800.jpeg?dr=15584&t=555f072d&ps=933b5bde&shp=2408c917&shcp=32ce9e9e&idc=my2&from=604555543",
     "affiliate_url": "https://vt.tokopedia.com/t/ZS9aVM3amUgqe-kuL9I/",
     "badge": "Diskon 63%",
-    "updated_at": "26/12/2026 07:47 WIB",
+    "updated_at": "26/12/2026 19:39 WIB",
     "inserted_at": "21/12/2026 06:43",
-    "last_checked_at": "26/12/2026 07:47 WIB",
+    "last_checked_at": "26/12/2026 19:39 WIB",
     "previous_promo_price": "Rp61.599",
     "scrape_source": "curl_cffi"
   },
@@ -172,9 +172,9 @@
     "image": "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/95d9688b67b6429ba2522dedf598365f~tplv-aphluv4xwc-resize-jpeg:800:800.jpeg?dr=15584&t=555f072d&ps=933b5bde&shp=2408c917&shcp=32ce9e9e&idc=my2&from=604555543",
     "affiliate_url": "https://vt.tokopedia.com/t/ZS9aVMsfKxqVH-lDc1r/",
     "badge": "Diskon 7%",
-    "updated_at": "26/12/2026 07:47 WIB",
+    "updated_at": "26/12/2026 19:39 WIB",
     "inserted_at": "21/12/2026 06:43",
-    "last_checked_at": "26/12/2026 07:47 WIB",
+    "last_checked_at": "26/12/2026 19:39 WIB",
     "scrape_source": "curl_cffi"
   },
   {
@@ -188,9 +188,9 @@
     "image": "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/c524a7fdd4db4a5990e2b0d16536c67a~tplv-aphluv4xwc-resize-jpeg:800:800.jpeg?dr=15584&t=555f072d&ps=933b5bde&shp=2408c917&shcp=32ce9e9e&idc=my2&from=604555543",
     "affiliate_url": "https://vt.tokopedia.com/t/ZS9aQw7fWHMjL-IHyh4/",
     "badge": "Diskon 50%",
-    "updated_at": "26/12/2026 07:47 WIB",
+    "updated_at": "26/12/2026 19:39 WIB",
     "inserted_at": "21/12/2026 06:43",
-    "last_checked_at": "26/12/2026 07:47 WIB",
+    "last_checked_at": "26/12/2026 19:39 WIB",
     "scrape_source": "curl_cffi"
   }
 ]
